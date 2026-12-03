@@ -1,9 +1,5 @@
 # The following lines were added by Docker Desktop to add commands to your PATH.
-# Docker Desktop is macOS/Windows-only; CachyOS installs docker via pacman
-# with no equivalent ~/.docker/bin shim.
-if test (uname) = Darwin
-    fish_add_path --global --path --append "$HOME/.docker/bin"
-end
+export PATH="$PATH:/Users/todd/.docker/bin"
 # End of Docker Desktop section.
 
 # ~/.config/fish/config.fish
@@ -296,6 +292,11 @@ if status is-interactive
             source "$__fish_config_dir/tide-colors.fish"
         end
     end
+
+    # MARK: Autosuggestions
+    # Italic to set suggestions apart from typed text, since Quoin's bright
+    # black is now readable; no --theme option, so theme changes leave it alone
+    set -g fish_color_autosuggestion brblack --italics
 
     # MARK: iTerm2 Shell Integration
     if test "$TERM_PROGRAM" = "iTerm.app"; and test -f "$HOME/.iterm2_shell_integration.fish"
