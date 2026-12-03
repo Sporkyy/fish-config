@@ -97,6 +97,20 @@ class TideColorsTest(unittest.TestCase):
         (self.config / "tide-colors.fish").unlink()
         self.assertEqual(self.fish("echo ready", interactive=True), "ready\n")
 
+    def test_dumped_theme_has_no_trailing_whitespace_for_empty_var(self):
+        self.fish("set -U tide_git_truncation_strategy")
+        snapshot = self.fish('source "$__fish_config_dir/tide-theme-dump.fish"')
+        self.assertIn("set -U tide_git_truncation_strategy\n", snapshot)
+        for line in snapshot.splitlines():
+            self.assertEqual(line, line.rstrip(), f"Trailing whitespace in line: {line!r}")
+
+    def test_dumped_theme_parses_quoin_colors_from_tide_colors_file(self):
+        colors_file = self.config / "tide-colors.fish"
+        colors_file.write_text(colors_file.read_text() + "\nset -U tide_go_bg_color 112233\n")
+        self.fish("set -U tide_go_bg_color 112233")
+        snapshot = self.fish('source "$__fish_config_dir/tide-theme-dump.fish"')
+        self.assertNotIn("set -U tide_go_bg_color ", snapshot)
+
 
 if __name__ == "__main__":
     unittest.main()

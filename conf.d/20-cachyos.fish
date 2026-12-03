@@ -31,9 +31,9 @@ if test (uname) = Linux; and test -r /usr/share/cachyos-fish-config/cachyos-conf
         abbr -a cleanup 'set -l orphans (pacman -Qtdq); if test (count $orphans) -gt 0; sudo pacman -Rns $orphans; end'
         abbr -a jctl 'journalctl -p 3 -xb'
         abbr -a rip "expac --timefmt='%Y-%m-%d %T' '%l\t%n %v' | sort | tail -200 | nl"
-        abbr -a psmem 'ps auxf | sort -nr -k 4'
-        abbr -a psmem10 'ps auxf | sort -nr -k 4 | head -10'
+        abbr -a psmem 'ps aux --sort=-%mem'
+        abbr -a psmem10 'ps aux --sort=-%mem | head -n 11'
         abbr -a tarnow 'tar -acf'
-        abbr -a untar 'tar -zxvf'
+        abbr -a untar 'tar -xvf'
     end
 end

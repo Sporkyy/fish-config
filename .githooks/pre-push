@@ -19,21 +19,21 @@ fi
 
 status=0
 
-while read -r local_ref local_sha remote_ref remote_sha; do
+while read -r local_ref local_sha _ remote_sha; do
     # Deleting a ref: nothing to scan.
     if [ "$local_sha" = "$zero" ]; then
         continue
     fi
 
-    if [ "$remote_sha" = "$zero" ]; then
-        # New branch/ref on the remote: scan its whole history.
+    if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+        # New branch/ref or remote commit not present locally: scan reachable history.
         range="$local_sha"
     else
         range="$remote_sha..$local_sha"
     fi
 
     if ! gitleaks git --log-opts="$range" .; then
-        echo "gitleaks found a possible secret in commits being pushed ($range)." >&2
+        echo "gitleaks found a possible secret in commits being pushed to $local_ref ($range)." >&2
         echo "Fix it, or if it's a false positive, allowlist it in .gitleaks.toml." >&2
         status=1
     fi

@@ -25,8 +25,11 @@ echo '# runtime, so they are deliberately left out.'
 echo
 
 # Keep Quoin's managed colors in the generated overlay, even after a reset.
-set -l quoin_colors tide_aws_color tide_jobs_bg_color tide_pwd_bg_color \
-    tide_python_bg_color tide_status_bg_color_failure
+set -l quoin_colors
+set -l colors_file (status dirname)/tide-colors.fish
+if test -r "$colors_file"
+    set quoin_colors (string match -rg '^\s*set -U (tide_[A-Za-z0-9_]+)\b' < "$colors_file")
+end
 for name in (set -nU | string match 'tide_*' | sort)
     contains -- $name $quoin_colors; and continue
     # The OS icon belongs to the destination machine, not this snapshot.
@@ -46,7 +49,11 @@ for name in (set -nU | string match 'tide_*' | sort)
         end
         set -a vals (string escape -- $v)
     end
-    echo "set -U $name $vals"
+    if set -q vals[1]
+        echo "set -U $name $vals"
+    else
+        echo "set -U $name"
+    end
 end
 
 echo

@@ -1,5 +1,9 @@
 # The following lines were added by Docker Desktop to add commands to your PATH.
-export PATH="$PATH:/Users/todd/.docker/bin"
+# Docker Desktop is macOS/Windows-only; CachyOS installs docker via pacman
+# with no equivalent ~/.docker/bin shim.
+if test (uname) = Darwin
+    fish_add_path --global --path --append "$HOME/.docker/bin"
+end
 # End of Docker Desktop section.
 
 # ~/.config/fish/config.fish
@@ -14,7 +18,9 @@ if status is-interactive
 
     # MARK: Colors!
     set -gx CLICOLOR 1
-    set -gx COLORTERM truecolor
+    if test "$TERM" != dumb; and test "$TERM_PROGRAM" != Apple_Terminal
+        set -gx COLORTERM truecolor
+    end
 
     # MARK: Agent/Copilot sessions
     # Automated terminals get a minimal prompt instead of tide: the Nerd Font
@@ -34,7 +40,7 @@ if status is-interactive
     # MARK: Welcome message (macchina)
     # Login shells only, so nested/subshells don't reprint the banner. Skipped
     # in VS Code and agent terminals where it's just startup noise.
-    if status is-login; and test "$agent_session" = false
+    if status is-login; and test "$agent_session" = false; and test "$TERM" != dumb
         if test "$TERM_PROGRAM" != vscode
             if type -q macchina
                 macchina
@@ -79,17 +85,19 @@ if status is-interactive
     else if test "$os" = Darwin
         # BSD ls: -G enables color
         abbr -a ls 'ls -G'
-        abbr -a la 'ls -A'
-        abbr -a ll 'ls -lh'
-        abbr -a lal 'ls -Alh'
-        abbr -a lt 'ls -R'
+        abbr -a la 'ls -AG'
+        abbr -a ll 'ls -lhG'
+        abbr -a lal 'ls -AlhG'
+        abbr -a lla 'ls -AlhG'
+        abbr -a lt 'ls -RG'
     else
         # GNU ls: --color=auto enables color
         abbr -a ls 'ls --color=auto'
-        abbr -a la 'ls -A'
-        abbr -a ll 'ls -lh'
-        abbr -a lal 'ls -Alh'
-        abbr -a lt 'ls -R'
+        abbr -a la 'ls -A --color=auto'
+        abbr -a ll 'ls -lh --color=auto'
+        abbr -a lal 'ls -Alh --color=auto'
+        abbr -a lla 'ls -Alh --color=auto'
+        abbr -a lt 'ls -R --color=auto'
     end
 
     # bat - cat with syntax highlighting and git integration
@@ -124,7 +132,7 @@ if status is-interactive
         abbr -a dud 'dust -d 1'
     else
         abbr -a du 'du -h'
-        abbr -a duh 'du -h -d 1 | sort -h'
+        abbr -a duh --set-cursor 'du -h -d 1 % | sort -h'
     end
 
     # duf - better df with colorful output
@@ -159,7 +167,7 @@ if status is-interactive
 
     # Additional useful tools
     if type -q jq
-        abbr -a jqp 'jq -C | less -R'
+        abbr -a jqp --set-cursor 'jq -C % | less -R'
     end
     if type -q shellcheck
         abbr -a sc shellcheck
@@ -187,7 +195,7 @@ if status is-interactive
     # Network & Web
     abbr -a myip 'curl -s ifconfig.me'
     if test "$os" = Darwin
-        abbr -a localip 'ipconfig getifaddr en0'
+        abbr -a localip 'ipconfig getifaddr (route -n get default 2>/dev/null | awk "/interface:/{print \$2}")'
         abbr -a flushdns 'sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder'
     else
         abbr -a localip "ip -4 addr show scope global | awk '/inet/{print \$2}' | cut -d/ -f1 | head -n1"
@@ -202,25 +210,12 @@ if status is-interactive
     else
         abbr -a o 'xdg-open .'
     end
-    abbr -a path 'echo $PATH | tr " " "\n"'
+    abbr -a path 'string join \n -- $PATH'
     abbr -a take mkcd
 
     # Fish config shortcuts
-    abbr -a reload 'source ~/.config/fish/config.fish'
-    abbr -a fishconfig 'code ~/.config/fish/config.fish'
-    # On Linux, a packaged VS Code install already puts `code` on PATH; this
-    # override is only needed on macOS where the .app bundle isn't.
-    if test "$os" = Darwin
-        # Hosts that set the cask appdir keep VS Code in ~/Applications, so
-        # probe both locations rather than assuming one
-        set -l vscode_bin "$HOME/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
-        if not test -x "$vscode_bin"
-            set vscode_bin "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
-        end
-        if test -x "$vscode_bin"
-            abbr -a code (string escape -- "$vscode_bin")
-        end
-    end
+    abbr -a reload 'source "$__fish_config_dir/config.fish"'
+    abbr -a fishconfig 'code "$__fish_config_dir/config.fish"'
 
     # Git Shortcuts
     abbr -a g git
@@ -263,14 +258,6 @@ if status is-interactive
     abbr -a dstopall 'docker stop (docker ps -q)'
     abbr -a dprune 'docker system prune -af'
 
-    # GitHub Copilot (via the gh CLI)
-    if type -q gh
-        abbr -a ghcs 'gh copilot suggest'
-        abbr -a ghce 'gh copilot explain'
-        abbr -a cps 'gh copilot suggest'
-        abbr -a cpe 'gh copilot explain'
-    end
-
     # Python shortcuts
     abbr -a py python3
     abbr -a pip pip3
@@ -304,7 +291,7 @@ if status is-interactive
     end
 
     # MARK: VSCode Shell Integration
-    if test "$TERM_PROGRAM" = vscode
+    if test "$TERM_PROGRAM" = vscode; and not set -q VSCODE_SHELL_INTEGRATION
         set -l vscode_shell_integration
         set -l vscode_shell_integration_candidates
         if test "$os" = Darwin
@@ -359,7 +346,7 @@ if status is-interactive
     # `set _reload_config 1` from anywhere re-sources this file, which is how
     # editors/scripts can pick up config changes without restarting the shell.
     function reload-config --on-variable _reload_config
-        source ~/.config/fish/config.fish
+        source "$__fish_config_dir/config.fish"
     end
 
     # MARK: RVM

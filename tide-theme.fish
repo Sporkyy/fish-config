@@ -70,7 +70,7 @@ set -U tide_git_color_untracked black
 set -U tide_git_color_upstream black
 set -U tide_git_icon 
 set -U tide_git_truncation_length 24
-set -U tide_git_truncation_strategy 
+set -U tide_git_truncation_strategy
 set -U tide_go_bg_color brcyan
 set -U tide_go_color black
 set -U tide_go_icon 

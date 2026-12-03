@@ -18,7 +18,7 @@ if status is-login
         # Keep the package-manager priority established in 00-env.fish while
         # loading Homebrew's other environment variables.
         set -l startup_path $PATH
-        "$brew_bin" shellenv | source
+        "$brew_bin" shellenv fish | source
         set -gx PATH $startup_path
 
         # Cask install dir is per-host, so it lives in 99-local.fish instead of
@@ -26,8 +26,8 @@ if status is-login
         # (see conf.d/99-local.fish.example)
 
         # MARK: ImageMagick ($HOMEBREW_PREFIX comes from the shellenv sourced above)
-        set -gx MAGICK_HOME "$HOMEBREW_PREFIX/opt/imagemagick"
-        if test -d "$MAGICK_HOME"
+        if test -d "$HOMEBREW_PREFIX/opt/imagemagick"
+            set -gx MAGICK_HOME "$HOMEBREW_PREFIX/opt/imagemagick"
             fish_add_path --global --path --append "$MAGICK_HOME/bin"
         end
     end
