@@ -1,11 +1,7 @@
 function git-reset-hard --description 'Hard reset to remote default branch (discards all local changes)'
-    set -l branch (git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | string replace -r '^origin/' '')
-    if test -z "$branch"
-        set branch main
-    end
-    echo "🔄 Fetching latest from origin..."
-    git fetch origin; or return $status
+    set -l target (_git_reset_fetch_target); or return $status
+    set -l branch $target[1]
     echo "🚨 Hard reset to origin/$branch (this will discard ALL local changes)..."
-    git reset --hard "origin/$branch"; or return $status
+    git reset --hard "$target[2]"; or return $status
     echo "✅ Local branch now matches remote $branch exactly"
 end

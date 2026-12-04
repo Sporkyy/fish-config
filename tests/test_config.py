@@ -34,6 +34,8 @@ class FishConfigTest(unittest.TestCase):
             shutil.copy(ROOT / "conf.d" / name, self.config / "conf.d" / name)
         (self.config / "functions").mkdir()
         for name in (
+            "_cachyos_untar.fish",
+            "_git_reset_fetch_target.fish",
             "brewup.fish",
             "git-reset-hard.fish",
             "git-reset-nuclear.fish",
@@ -240,6 +242,114 @@ class FishConfigTest(unittest.TestCase):
         stash_show = subprocess.run(["git", "-C", str(repo), "stash", "show", "-u", "--name-only"], check=True, text=True, capture_output=True).stdout
         self.assertIn("file.txt", stash_show)
         self.assertIn("untracked.txt", stash_show)
+
+        # A remote file can overwrite untracked work even if Git status hides it.
+        def git(*args):
+            return subprocess.run(
+                ["git", *args], cwd=repo, env=git_env, check=True, text=True, capture_output=True
+            ).stdout
+
+        collision = repo / "collision.txt"
+        collision.write_text("remote version\n")
+        git("add", collision.name)
+        git("commit", "-m", "Track collision.txt")
+        git("push", "origin", "main")
+        git("reset", "--hard", "HEAD^")
+        collision.write_text("local untracked work\n")
+        git("config", "status.showUntrackedFiles", "no")
+        self.assertEqual(git("status", "--porcelain"), "")
+
+        result = self.run_fish("git-reset-safe", env=git_env, cwd=repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("git stash pop", result.stdout)
+        self.assertEqual(collision.read_text(), "remote version\n")
+        self.assertEqual(git("show", "stash@{0}^3:collision.txt"), "local untracked work\n")
+
+    def test_git_resets_use_current_remote_default_branch(self):
+        if not shutil.which("git"):
+            self.skipTest("git is required")
+
+        git_env = dict(
+            self.env,
+            PATH=os.environ.get("PATH", "/usr/bin:/bin"),
+            GIT_AUTHOR_NAME="Test",
+            GIT_AUTHOR_EMAIL="test@example.com",
+            GIT_COMMITTER_NAME="Test",
+            GIT_COMMITTER_EMAIL="test@example.com",
+        )
+
+        def git(cwd, *args):
+            return subprocess.run(
+                ["git", *args], cwd=cwd, env=git_env, check=True, text=True, capture_output=True
+            ).stdout
+
+        remote = self.root / "remote.git"
+        git(self.root, "init", "--bare", "--initial-branch=master", str(remote))
+        seed = self.root / "seed"
+        git(self.root, "clone", str(remote), str(seed))
+        git(seed, "commit", "--allow-empty", "-m", "Master")
+        git(seed, "push", "origin", "master")
+        master = git(seed, "rev-parse", "HEAD")
+
+        repo = self.root / "repo"
+        git(self.root, "init", "--initial-branch=topic", str(repo))
+        git(repo, "remote", "add", "-t", "master", "origin", str(remote))
+        first = self.run_fish("git-reset-hard", env=git_env, cwd=repo)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        self.assertEqual(git(repo, "rev-parse", "HEAD"), master)
+
+        git(repo, "remote", "set-head", "origin", "master")
+        git(seed, "checkout", "-b", "main")
+        git(seed, "commit", "--allow-empty", "-m", "Main")
+        git(seed, "push", "origin", "main")
+        git(remote, "symbolic-ref", "HEAD", "refs/heads/main")
+        main = git(seed, "rev-parse", "HEAD")
+
+        for command in (
+            "git-reset-hard", "git-reset-safe", "git-reset-nuclear --yes",
+            "git-reset-scorched --yes", "git-reset-to-remote",
+        ):
+            with self.subTest(command=command):
+                git(repo, "reset", "--hard", master.strip())
+                result = self.run_fish(command, env=git_env, cwd=repo)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(git(repo, "rev-parse", "HEAD"), main)
+
+        explicit = self.run_fish("git-reset-to-remote master", env=git_env, cwd=repo)
+        self.assertEqual(explicit.returncode, 0, explicit.stdout + explicit.stderr)
+        self.assertEqual(git(repo, "rev-parse", "HEAD"), master)
+
+        git(remote, "symbolic-ref", "HEAD", "refs/heads/missing")
+        result = self.run_fish("git-reset-safe", env=git_env, cwd=repo)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot determine the default branch", result.stderr)
+        self.assertEqual(git(repo, "rev-parse", "HEAD"), master)
+
+    @unittest.skipUnless(
+        Path("/usr/share/cachyos-fish-config/cachyos-config.fish").is_file(), "requires the CachyOS preset"
+    )
+    def test_untar_extracts_named_archives_and_stdin(self):
+        (self.root / "payload").write_text("contents\n")
+        directories = ("named", "plain-stream", "gzip-stream")
+        for directory in directories:
+            (self.root / directory).mkdir()
+
+        result = self.run_fish(
+            r"""
+            tar -cf plain.tar payload; or exit $status
+            tar -czf compressed.tar.gz payload; or exit $status
+            set -l untar (abbr --show | string match -rg '^abbr -a -- untar (.+)$' | string unescape)
+            set -q untar[1]; or exit 1
+            eval "$untar compressed.tar.gz -C named"; or exit $status
+            cat plain.tar | eval "$untar - -C plain-stream"; or exit $status
+            cat compressed.tar.gz | eval "$untar - -C gzip-stream"
+            """,
+            interactive=True,
+            cwd=self.root,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for directory in directories:
+            self.assertEqual((self.root / directory / "payload").read_text(), "contents\n")
 
     def test_abbreviations_path_jqp_and_duh(self):
         # Create fake bin dir with `jq` (and intentionally no `dust`) plus a space-containing PATH entry.
