@@ -5,19 +5,22 @@ gaming PC.
 
 ## What syncs
 
-- `config.fish`: interactive abbreviations, prompt and terminal integrations.
-- `conf.d/00-env.fish`: architecture, tool paths and Docker completions.
-- `conf.d/10-login.fish`: Homebrew environment and login permissions.
-- `conf.d/20-cachyos.fish`: guarded CachyOS notifications, pager and shortcuts.
+- `config.fish`: interactive abbreviations, `fish_greeting` banner, `bat` `MANPAGER`, prompt and terminal integrations.
+- `conf.d/00-env.fish`: architecture, tool paths, non-login Homebrew/ImageMagick env and Docker completions.
+- `conf.d/10-login.fish`: Homebrew `shellenv` and login permissions.
+- `conf.d/20-cachyos.fish`: guarded CachyOS notifications and shortcuts.
+- `conf.d/_pure_init.fish` and `conf.d/pure.fish`: empty masks that stop CachyOS's vendor Pure dependency from running alongside Tide.
 - `conf.d/uv.env.fish`: optional environment from uv's standalone installer.
-- `functions/`: shared helpers, including `brewup` and `php-cs-fixer`.
-- `fish_plugins`: Fisher and Tide plugin manifest.
+- `functions/`: shared helpers, including `brewup`, `fish_title`, `php-cs-fixer`, and `sudo`.
+- `fish_plugins`: Fisher plugin manifest.
 - `tide-theme.fish`: saved prompt settings, applied explicitly on each host.
 - `tide-colors.fish`: Quoin color overrides, restored at interactive startup.
 - `.githooks/pre-push`: scans outgoing commits with gitleaks when installed.
 
-`conf.d/99-local.fish` and `fish_variables` are ignored by Git. The former
-holds each machine's preferences; the latter holds universal variables,
+`conf.d/99-local.fish`, `local.fish`, and `fish_variables` are ignored by Git.
+`conf.d/99-local.fish` runs early (ideal for environment variables such as
+`HOMEBREW_CASK_OPTS`), while `local.fish` runs at the end of `config.fish` (for
+abbreviations or interactive overrides); `fish_variables` holds universal variables,
 plugin state and prompt caches. Plugins installed by Fisher are also ignored.
 Pulling config does not install tools, update plugins or apply the saved theme.
 
@@ -176,11 +179,13 @@ then asks `code` for its integration path if available.
 
 The original device config only sourced the packaged CachyOS preset.
 `20-cachyos.fish` selectively incorporates it when that package is present:
-long-command notifications (10 seconds, low urgency), the bat man-page pager,
-optional `~/.fish_profile` and depot_tools path, and package/system shortcuts.
+long-command notifications (10 seconds, low urgency), optional `~/.fish_profile`
+and depot_tools path, and package/system shortcuts. The `bat` `MANPAGER` setup
+is shared across all hosts in `config.fish`.
 `~/.local/bin` and `~/.cargo/bin` are already handled by `00-env.fish`.
-Fastfetch is the login banner when macchina is unavailable; VS Code and
-Copilot sessions skip it, as do nested non-login shells.
+Fastfetch is the `fish_greeting` banner when macchina is unavailable; it prints
+once per top-level terminal session (including non-login Linux desktop terminals),
+and VS Code, `reload`, nested subshells, and coding-agent sessions skip it.
 
 Shared abbreviations take precedence over the preset's competing aliases.
 The preset's literal `!`/`$` key bindings, timestamped history wrapper,
@@ -188,9 +193,12 @@ The preset's literal `!`/`$` key bindings, timestamped history wrapper,
 not imported. `cleanup` checks for orphaned packages before invoking pacman.
 The original `fish-ONDEVICE` directory remains the backup.
 
-CachyOS supplies Pure and Fisher system-wide on this PC. Tide is now installed
+CachyOS supplies Pure and Fisher system-wide on this PC. Tide is installed
 system-wide under `/etc/fish`, and the saved shared theme has been applied
-to this user's universal variables. Tide takes precedence over vendor Pure.
+to this user's universal variables. Empty `conf.d/_pure_init.fish` and
+`conf.d/pure.fish` files mask Pure's vendor `conf.d` hooks so Pure does not
+initialize globals or attach prompt event handlers alongside Tide, and
+`functions/fish_title.fish` restores Fish's built-in window title function.
 The `fish-tide` package builds the same `plttn/tide` v7 fork that the Macs
 install through `fish_plugins`, so update it with pacman. Skip `fisher update`
 on this PC: Fisher would install a second copy in `~/.config/fish` that

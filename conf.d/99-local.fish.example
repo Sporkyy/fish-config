@@ -2,6 +2,12 @@
 # Machine-local settings that shouldn't live in a public repo: personal
 # paths, account names, tokens, per-host overrides.
 #
+# Note on load order: conf.d/99-local.fish runs early (in ASCII order, '9'
+# sorts before letter-named conf.d files and config.fish), so it is ideal for
+# environment variables like HOMEBREW_CASK_OPTS. For local overrides that must
+# win over config.fish (abbreviations, FZF_* vars, prompt/interactive tweaks),
+# put them in gitignored ~/.config/fish/local.fish instead.
+#
 # This file is the tracked template. Copy it, then edit the copy:
 #   cp conf.d/99-local.fish.example conf.d/99-local.fish
 #

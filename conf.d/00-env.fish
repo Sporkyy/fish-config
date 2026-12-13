@@ -74,15 +74,53 @@ for dir in $trailing
 end
 set -gx PATH $ordered
 
-# An empty MANPATH entry keeps the system's default manual search paths.
-if test "$os" = Darwin; and test -d /opt/local/share/man
-    if not contains -- /opt/local/share/man $MANPATH
-        if not set -q MANPATH[1]
-            set -gx MANPATH /opt/local/share/man ''
-        else
-            set -gx MANPATH /opt/local/share/man $MANPATH
+# MARK: Homebrew & ImageMagick (non-login fallback without spawning `brew`)
+if not set -q HOMEBREW_PREFIX
+    set -l brew_bin (command -s brew 2>/dev/null)
+    if test -z "$brew_bin"
+        for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew
+            if test -x $candidate
+                set brew_bin $candidate
+                break
+            end
         end
     end
+    if test -x "$brew_bin"
+        set -l brew_prefix (string replace -r '/bin/brew$' '' -- "$brew_bin")
+        set -gx HOMEBREW_PREFIX "$brew_prefix"
+        set -q HOMEBREW_CELLAR; or set -gx HOMEBREW_CELLAR "$brew_prefix/Cellar"
+        if not set -q HOMEBREW_REPOSITORY
+            if test -d "$brew_prefix/Homebrew"
+                set -gx HOMEBREW_REPOSITORY "$brew_prefix/Homebrew"
+            else
+                set -gx HOMEBREW_REPOSITORY "$brew_prefix"
+            end
+        end
+    end
+end
+
+if set -q HOMEBREW_PREFIX; and test -d "$HOMEBREW_PREFIX/opt/imagemagick"
+    set -gx MAGICK_HOME "$HOMEBREW_PREFIX/opt/imagemagick"
+    if test -d "$MAGICK_HOME/bin"; and not contains -- "$MAGICK_HOME/bin" $PATH
+        set -gx PATH $PATH "$MAGICK_HOME/bin"
+    end
+end
+
+# An empty MANPATH entry keeps the system's default manual search paths.
+if test "$os" = Darwin; and test -d /opt/local/share/man
+    set -l man_entries /opt/local/share/man
+    if set -q HOMEBREW_PREFIX; and test -d "$HOMEBREW_PREFIX/share/man"
+        set -a man_entries "$HOMEBREW_PREFIX/share/man"
+    end
+    for entry in $MANPATH
+        if not contains -- "$entry" $man_entries
+            set -a man_entries "$entry"
+        end
+    end
+    if not contains -- '' $man_entries
+        set -a man_entries ''
+    end
+    set -gx MANPATH $man_entries
 end
 
 # Docker completions are also needed by interactive non-login shells.

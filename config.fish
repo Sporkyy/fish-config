@@ -1,7 +1,7 @@
 # The following lines were added by Docker Desktop to add commands to your PATH.
 # Docker Desktop is macOS/Windows-only; CachyOS installs docker via pacman
 # with no equivalent ~/.docker/bin shim.
-if test (uname) = Darwin
+if test (uname) = Darwin; and test -d "$HOME/.docker/bin"
     fish_add_path --global --path --append "$HOME/.docker/bin"
 end
 # End of Docker Desktop section.
@@ -27,8 +27,11 @@ if status is-interactive
     # glyphs and multi-line frame render as garbage in captured output, and
     # the welcome banner is pure noise there.
     set -l agent_session false
-    if set -q COPILOT; and string match -qir '^(1|true|yes|on)$' -- "$COPILOT"
-        set agent_session true
+    for agent_var in COPILOT CLAUDECODE CURSOR_AGENT ANTIGRAVITY_AGENT
+        if set -q $agent_var; and string match -qir '^(1|true|yes|on)$' -- "$$agent_var"
+            set agent_session true
+            break
+        end
     end
 
     if test "$agent_session" = true
@@ -38,15 +41,23 @@ if status is-interactive
     end
 
     # MARK: Welcome message (macchina)
-    # Login shells only, so nested/subshells don't reprint the banner. Skipped
-    # in VS Code and agent terminals where it's just startup noise.
-    if status is-login; and test "$agent_session" = false; and test "$TERM" != dumb
-        if test "$TERM_PROGRAM" != vscode
-            if type -q macchina
-                macchina
-            else if test "$os" = Linux; and test -r /usr/share/cachyos-fish-config/cachyos-config.fish; and type -q fastfetch
-                fastfetch
-            end
+    # Suppress Fish's default greeting on fresh clones and print the host
+    # banner once per top-level terminal session via fish_greeting (covers
+    # login shells on macOS and non-login desktop terminals on Linux, while
+    # skipping reload, exec fish, nested subshells, VS Code, and agent terms).
+    set -g fish_greeting
+    function fish_greeting --inherit-variable os --inherit-variable agent_session
+        if test "$agent_session" = true; or test "$TERM" = dumb; or test "$TERM_PROGRAM" = vscode
+            return
+        end
+        if set -q __fish_banner_shown
+            return
+        end
+        set -gx __fish_banner_shown 1
+        if type -q macchina
+            macchina
+        else if test "$os" = Linux; and test -r /usr/share/cachyos-fish-config/cachyos-config.fish; and type -q fastfetch
+            fastfetch
         end
     end
 
@@ -82,22 +93,31 @@ if status is-interactive
         abbr -a lt 'eza -T --icons --group-directories-first --level=2'
         abbr -a lta 'eza -T -a --icons --group-directories-first --level=2'
         abbr -a lsize 'eza -la --icons --sort=size --reverse'
-    else if test "$os" = Darwin
-        # BSD ls: -G enables color
-        abbr -a ls 'ls -G'
-        abbr -a la 'ls -AG'
-        abbr -a ll 'ls -lhG'
-        abbr -a lal 'ls -AlhG'
-        abbr -a lla 'ls -AlhG'
-        abbr -a lt 'ls -RG'
     else
-        # GNU ls: --color=auto enables color
-        abbr -a ls 'ls --color=auto'
-        abbr -a la 'ls -A --color=auto'
-        abbr -a ll 'ls -lh --color=auto'
-        abbr -a lal 'ls -Alh --color=auto'
-        abbr -a lla 'ls -Alh --color=auto'
-        abbr -a lt 'ls -R --color=auto'
+        if test "$os" = Darwin
+            # BSD ls: -G enables color
+            abbr -a ls 'ls -G'
+            abbr -a la 'ls -AG'
+            abbr -a ll 'ls -lhG'
+            abbr -a lal 'ls -AlhG'
+            abbr -a lla 'ls -AlhG'
+            abbr -a lsize 'ls -AlhSG'
+        else
+            # GNU ls: --color=auto enables color
+            abbr -a ls 'ls --color=auto'
+            abbr -a la 'ls -A --color=auto'
+            abbr -a ll 'ls -lh --color=auto'
+            abbr -a lal 'ls -Alh --color=auto'
+            abbr -a lla 'ls -Alh --color=auto'
+            abbr -a lsize 'ls -AlhS --color=auto'
+        end
+        if type -q tree
+            abbr -a lt 'tree -C -L 2'
+            abbr -a lta 'tree -a -C -L 2'
+        else
+            abbr -a lt "find . -maxdepth 2 -not -path '*/.*'"
+            abbr -a lta 'find . -maxdepth 2'
+        end
     end
 
     # bat - cat with syntax highlighting and git integration
@@ -105,6 +125,10 @@ if status is-interactive
         abbr -a cat 'bat --paging=never'
         abbr -a catt 'bat --paging=always'
         abbr -a bathelp 'bat --list-themes'
+        if not set -q MANPAGER; and command -q col
+            set -gx MANROFFOPT -c
+            set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
+        end
     end
 
     # ripgrep - faster grep with better defaults
@@ -242,7 +266,7 @@ if status is-interactive
 
     # Homebrew (macOS by default; also works if the user has Linuxbrew installed)
     if type -q brew
-        abbr -a brewinfo 'brew leaves | xargs brew desc --eval-all'
+        abbr -a brewinfo 'set -l leaves (brew leaves); if test (count $leaves) -gt 0; brew desc --eval-all $leaves; end'
     end
 
     # MacPorts (macOS; alternative to Homebrew, e.g. on Intel Macs)
@@ -255,7 +279,7 @@ if status is-interactive
     abbr -a d docker
     abbr -a dc 'docker compose'
     abbr -a dps 'docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
-    abbr -a dstopall 'docker stop (docker ps -q)'
+    abbr -a dstopall 'set -l ids (docker ps -q); if test (count $ids) -gt 0; docker stop $ids; end'
     abbr -a dprune 'docker system prune -af'
 
     # Python shortcuts
@@ -354,4 +378,10 @@ if status is-interactive
     # use rbenv/chruby/asdf (all have first-class fish integration) instead
     # of trying to source RVM's bash script here.
 
+end
+
+# Machine-local overrides that must run after all conf.d scripts and
+# interactive settings above (conf.d/99-local.fish runs earlier).
+if test -r "$__fish_config_dir/local.fish"
+    source "$__fish_config_dir/local.fish"
 end

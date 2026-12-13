@@ -30,13 +30,14 @@ class FishConfigTest(unittest.TestCase):
 
         shutil.copy(ROOT / "config.fish", self.config / "config.fish")
         (self.config / "conf.d").mkdir()
-        for name in ("00-env.fish", "10-login.fish", "20-cachyos.fish", "uv.env.fish"):
+        for name in ("00-env.fish", "10-login.fish", "20-cachyos.fish", "_pure_init.fish", "pure.fish", "uv.env.fish"):
             shutil.copy(ROOT / "conf.d" / name, self.config / "conf.d" / name)
         (self.config / "functions").mkdir()
         for name in (
             "_cachyos_untar.fish",
             "_git_reset_fetch_target.fish",
             "brewup.fish",
+            "fish_title.fish",
             "git-reset-hard.fish",
             "git-reset-nuclear.fish",
             "git-reset-safe.fish",
@@ -494,6 +495,206 @@ class FishConfigTest(unittest.TestCase):
         res = self.run_fish("php-cs-fixer fix --dry-run", env=env)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertEqual(res.stdout.strip(), f"ran_php:{phar} fix --dry-run")
+
+    def test_vendor_pure_masked_and_fish_title_works(self):
+        res_nonint = self.run_fish(
+            'set -q _pure_fresh_session; echo "fresh=$status"; '
+            'set -q VIRTUAL_ENV_DISABLE_PROMPT; echo "venv=$status"'
+        )
+        self.assertEqual(res_nonint.returncode, 0, res_nonint.stdout + res_nonint.stderr)
+        self.assertEqual(res_nonint.stdout.splitlines(), ["fresh=1", "venv=1"])
+
+        res_int = self.run_fish(
+            'functions --handlers-type generic | grep -F "_pure_prompt_new_line"; '
+            'echo "handler_grep=$status"; fish_title',
+            interactive=True,
+        )
+        self.assertEqual(res_int.returncode, 0, res_int.stdout + res_int.stderr)
+        self.assertEqual(res_int.stderr, "")
+        lines = res_int.stdout.splitlines()
+        self.assertEqual(lines[0], "handler_grep=1")
+        self.assertTrue(len(lines) >= 2 and lines[1].strip() != "")
+
+    def test_00_env_sets_homebrew_and_magick_in_nonlogin_shell(self):
+        prefix = self.root / "homebrew"
+        brew_bin = prefix / "bin"
+        brew_bin.mkdir(parents=True)
+        brew_exe = brew_bin / "brew"
+        brew_exe.write_text("#!/bin/sh\necho 'brew should not be executed in 00-env' >&2\nexit 99\n")
+        brew_exe.chmod(0o755)
+        (prefix / "Homebrew").mkdir()
+        magick_bin = prefix / "opt" / "imagemagick" / "bin"
+        magick_bin.mkdir(parents=True)
+
+        env = dict(self.env, PATH=f"{brew_bin}:/usr/bin:/bin")
+        res = self.run_fish(
+            'printf "%s\\n" "$HOMEBREW_PREFIX" "$HOMEBREW_CELLAR" "$HOMEBREW_REPOSITORY" "$MAGICK_HOME"; '
+            'contains -- "$MAGICK_HOME/bin" $PATH; echo $status',
+            env=env,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertEqual(
+            res.stdout.splitlines(),
+            [
+                str(prefix),
+                str(prefix / "Cellar"),
+                str(prefix / "Homebrew"),
+                str(prefix / "opt" / "imagemagick"),
+                "0",
+            ],
+        )
+
+    @unittest.skipUnless(
+        platform.system() == "Darwin" and Path("/opt/local/share/man").is_dir(),
+        "requires macOS MacPorts /opt/local/share/man",
+    )
+    def test_10_login_preserves_macports_manpath_before_homebrew(self):
+        fake_brew_prefix = self.root / "homebrew"
+        fake_brew_bin = fake_brew_prefix / "bin"
+        fake_brew_bin.mkdir(parents=True)
+        (fake_brew_prefix / "share" / "man").mkdir(parents=True)
+        brew_exe = fake_brew_bin / "brew"
+        brew_exe.write_text(
+            "#!/bin/sh\n"
+            f'echo "set -gx HOMEBREW_PREFIX \\"{fake_brew_prefix}\\";"\n'
+            f'echo "set -q MANPATH[1] || set MANPATH \\"\\"; set -gx MANPATH \\"{fake_brew_prefix}/share/man\\" \\$MANPATH;"\n'
+        )
+        brew_exe.chmod(0o755)
+
+        env = dict(
+            self.env,
+            PATH=f"{fake_brew_bin}:/usr/bin:/bin",
+            MANPATH="/opt/local/share/man:",
+        )
+        res = self.run_fish(
+            'source "$XDG_CONFIG_HOME/fish/conf.d/10-login.fish"; printf "<%s>\\n" $MANPATH',
+            login=True,
+            no_config=True,
+            env=env,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        entries = res.stdout.splitlines()
+        self.assertEqual(entries[0], "</opt/local/share/man>")
+        self.assertIn(f"<{fake_brew_prefix}/share/man>", entries[1:])
+        self.assertIn("<>", entries)
+
+    def test_fish_greeting_suppresses_default_runs_once_and_skips_reload_or_agents(self):
+        # Fresh clone with no macchina/fastfetch and no fish_variables: silent greeting.
+        empty_bin = self.root / "empty_bin"
+        empty_bin.mkdir()
+        uname_exe = empty_bin / "uname"
+        uname_exe.write_text(f"#!/bin/sh\necho {platform.system()}\n")
+        uname_exe.chmod(0o755)
+        clean_env = {
+            "HOME": str(self.home),
+            "XDG_CONFIG_HOME": str(self.xdg_config),
+            "PATH": str(empty_bin),
+            "TERM": "xterm-256color",
+        }
+        res_empty = self.run_fish("fish_greeting", interactive=True, env=clean_env)
+        self.assertEqual(res_empty.returncode, 0, res_empty.stdout + res_empty.stderr)
+        self.assertEqual(res_empty.stdout, "")
+
+        # With fake macchina: prints once, skips reload and child subshells.
+        fake_bin = self.root / "banner_bin"
+        fake_bin.mkdir()
+        macchina = fake_bin / "macchina"
+        macchina.write_text("#!/bin/sh\necho BANNER_OK\n")
+        macchina.chmod(0o755)
+        banner_env = dict(clean_env, PATH=f"{fake_bin}:{empty_bin}")
+        res_once = self.run_fish(
+            'fish_greeting; source "$__fish_config_dir/config.fish"; fish_greeting; '
+            'set -l f (status fish-path); "$f" --interactive -c fish_greeting',
+            interactive=True,
+            env=banner_env,
+        )
+        self.assertEqual(res_once.returncode, 0, res_once.stdout + res_once.stderr)
+        self.assertEqual(res_once.stdout.splitlines(), ["BANNER_OK"])
+
+        # Agent env vars and VS Code skip the banner, and agent vars get minimal prompt.
+        for extra in ({"CLAUDECODE": "1"}, {"ANTIGRAVITY_AGENT": "1"}, {"CURSOR_AGENT": "true"}):
+            agent_env = dict(banner_env, **extra)
+            res_agent = self.run_fish(
+                'fish_greeting; echo "---"; fish_prompt',
+                interactive=True,
+                env=agent_env,
+            )
+            self.assertEqual(res_agent.returncode, 0, res_agent.stdout + res_agent.stderr)
+            greeting_out, prompt_out = res_agent.stdout.split("---\n", 1)
+            self.assertEqual(greeting_out, "")
+            self.assertTrue(prompt_out.endswith("$ "))
+
+        vscode_env = dict(banner_env, TERM_PROGRAM="vscode")
+        res_vscode = self.run_fish("fish_greeting", interactive=True, env=vscode_env)
+        self.assertEqual(res_vscode.returncode, 0, res_vscode.stdout + res_vscode.stderr)
+        self.assertNotIn("BANNER_OK", res_vscode.stdout)
+
+    def test_bat_manpager_local_fish_and_fallback_abbreviations(self):
+        fake_bin = self.root / "tool_bin"
+        fake_bin.mkdir()
+        uname_exe = fake_bin / "uname"
+        uname_exe.write_text(f"#!/bin/sh\necho {platform.system()}\n")
+        uname_exe.chmod(0o755)
+        for tool in ("bat", "col", "brew", "docker"):
+            exe = fake_bin / tool
+            exe.write_text("#!/bin/sh\nexit 0\n")
+            exe.chmod(0o755)
+
+        (self.config / "local.fish").write_text('abbr -a custom_local "echo local"\n')
+        env = dict(self.env, PATH=str(fake_bin))
+        res = self.run_fish(
+            'printf "%s\\n" "$MANROFFOPT" "$MANPAGER"; echo "---"; '
+            'abbr --show | string match -re " (lt|lta|lsize|brewinfo|dstopall|custom_local) "',
+            interactive=True,
+            env=env,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        env_out, abbr_out = res.stdout.split("---\n", 1)
+        self.assertEqual(env_out.splitlines(), ["-c", "sh -c 'col -bx | bat -l man -p'"])
+        self.assertIn("abbr -a -- lt ", abbr_out)
+        self.assertIn("abbr -a -- lta ", abbr_out)
+        self.assertNotIn("ls -R", abbr_out)
+        self.assertIn("abbr -a -- lsize 'ls -AlhS", abbr_out)
+        self.assertIn("(count $leaves) -gt 0", abbr_out)
+        self.assertIn("(count $ids) -gt 0", abbr_out)
+        self.assertIn("abbr -a -- custom_local 'echo local'", abbr_out)
+
+    @unittest.skipIf(
+        Path("/Applications/Privileges.app/Contents/MacOS/PrivilegesCLI").exists(),
+        "real PrivilegesCLI installed on host",
+    )
+    def test_sudo_elevation_skips_help_noninteractive_and_elevates_commands(self):
+        priv_cli = self.home / "Applications" / "Privileges.app" / "Contents" / "MacOS" / "PrivilegesCLI"
+        priv_cli.parent.mkdir(parents=True)
+        log_file = self.root / "sudo_calls.log"
+        priv_cli.write_text(f'#!/bin/sh\necho "priv:$*" >> "{log_file}"\n')
+        priv_cli.chmod(0o755)
+
+        fake_bin = self.root / "sudo_bin"
+        fake_bin.mkdir()
+        dsedit = fake_bin / "dseditgroup"
+        dsedit.write_text("#!/bin/sh\nexit 1\n")
+        dsedit.chmod(0o755)
+        sudo_stub = fake_bin / "sudo"
+        sudo_stub.write_text(f'#!/bin/sh\necho "sudo:$*" >> "{log_file}"\n')
+        sudo_stub.chmod(0o755)
+
+        env = dict(self.env, USER="todd", PATH=f"{fake_bin}:/usr/bin:/bin")
+        for call in ("sudo", "sudo -h", "sudo --version", "sudo -k", "sudo -n true", "sudo -u root -n true"):
+            log_file.write_text("")
+            res = self.run_fish(call, env=env)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            calls = log_file.read_text().splitlines()
+            self.assertFalse(any(c.startswith("priv:") for c in calls), f"{call} unexpectedly elevated: {calls}")
+            self.assertTrue(any(c.startswith("sudo:") for c in calls), f"{call} did not invoke sudo: {calls}")
+
+        for call in ("sudo whoami", "sudo -u root tail -n 20 /tmp/x"):
+            log_file.write_text("")
+            res = self.run_fish(call, env=env)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            calls = log_file.read_text().splitlines()
+            self.assertEqual(calls[0], "priv:--add", f"{call} did not elevate first: {calls}")
+            self.assertTrue(calls[1].startswith("sudo:"), f"{call} did not invoke sudo: {calls}")
 
 
 if __name__ == "__main__":

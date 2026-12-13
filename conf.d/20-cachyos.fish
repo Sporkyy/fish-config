@@ -8,12 +8,6 @@ if test (uname) = Linux; and test -r /usr/share/cachyos-fish-config/cachyos-conf
         fish_add_path --global --path --append "$HOME/Applications/depot_tools"
     end
 
-    # Preserve an explicitly chosen pager and fall back when tools are absent.
-    if not set -q MANPAGER; and command -q col; and command -q bat
-        set -gx MANROFFOPT -c
-        set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
-    end
-
     if status is-interactive
         # The packaged done.fish uses `exit` in noninteractive shells.
         set -q __done_min_cmd_duration; or set -g __done_min_cmd_duration 10000

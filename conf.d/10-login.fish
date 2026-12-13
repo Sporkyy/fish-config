@@ -21,6 +21,19 @@ if status is-login
         "$brew_bin" shellenv fish | source
         set -gx PATH $startup_path
 
+        if test (uname) = Darwin; and test -d /opt/local/share/man
+            set -l man_entries /opt/local/share/man
+            for entry in $MANPATH
+                if test "$entry" != /opt/local/share/man; and not contains -- "$entry" $man_entries
+                    set -a man_entries "$entry"
+                end
+            end
+            if not contains -- '' $man_entries
+                set -a man_entries ''
+            end
+            set -gx MANPATH $man_entries
+        end
+
         # Cask install dir is per-host, so it lives in 99-local.fish instead of
         # here; anything in a tracked file would apply on every macOS machine
         # (see conf.d/99-local.fish.example)

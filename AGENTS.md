@@ -8,11 +8,13 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
 
 ## File map
 
-- `config.fish`: interactive abbreviations, Tide compatibility, terminal
-  integrations, zoxide and fzf.
-- `conf.d/00-env.fish`: environment and portable tool paths for all shells.
-- `conf.d/10-login.fish`: login-only Homebrew setup and permissions.
+- `config.fish`: interactive abbreviations, `fish_greeting` banner, `bat` `MANPAGER`,
+  Tide compatibility, terminal integrations, zoxide and fzf.
+- `conf.d/00-env.fish`: environment, non-login Homebrew/ImageMagick fallback,
+  and portable tool paths for all shells.
+- `conf.d/10-login.fish`: login-only Homebrew `shellenv` and permissions.
 - `conf.d/20-cachyos.fish`: selected CachyOS integrations and shortcuts.
+- `conf.d/_pure_init.fish` and `conf.d/pure.fish`: empty masks disabling vendor Pure hooks.
 - `conf.d/uv.env.fish`: optional uv environment setup.
 - `functions/`: autoloaded Fish helpers, one function per matching filename.
 - `fish_plugins`: Fisher plugin manifest; currently Fisher and the
@@ -31,8 +33,9 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
 - Keep interactive work inside `status is-interactive` and login-only work
   inside `status is-login`. Noninteractive shells should remain quiet and fast.
 - Prefer abbreviations for command shortcuts, following the existing style.
-- Keep machine-specific settings in ignored `conf.d/99-local.fish`; its
-  tracked template is `conf.d/99-local.fish.example`.
+- Keep machine-specific environment settings in ignored `conf.d/99-local.fish`
+  (tracked template: `conf.d/99-local.fish.example`) and late interactive or
+  abbreviation overrides in ignored `local.fish` (sourced at the end of `config.fish`).
 - `fish_variables` and its temporary files contain local universal variables,
   plugin state and prompt caches. Do not commit them or edit them by hand.
 - Fisher-managed plugin files are ignored. Modify shared configuration rather
