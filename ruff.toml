@@ -1,0 +1,11 @@
+# Ruff for tests/. The tests run on each host's system python3 (Homebrew's
+# on macOS, the distribution package on CachyOS), so the target follows the
+# older of the two. When every host has a newer Python, raise this and
+# pyrightconfig.json's pythonVersion together, then run `make format-python`
+# so the pyupgrade rules bring the code along.
+target-version = "py314"
+
+[lint]
+# Ruff's defaults, plus pyupgrade: syntax and library calls that the target
+# Python has a newer form of.
+extend-select = ["UP"]

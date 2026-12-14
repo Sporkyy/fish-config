@@ -1,15 +1,15 @@
 """Run with python3 -m unittest discover -s tests."""
 
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FISH = shutil.which("fish")
+# Empty when Fish is missing, which skipUnless treats as false.
+FISH = shutil.which("fish") or ""
 COLORS = {
     "tide_aws_color": "black",
     "tide_jobs_bg_color": "2a2f37",
@@ -26,7 +26,12 @@ class TideColorsTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.config = Path(self.temporary.name) / "fish"
         self.config.mkdir()
-        for name in ("config.fish", "tide-theme.fish", "tide-theme-dump.fish", "tide-colors.fish"):
+        for name in (
+            "config.fish",
+            "tide-theme.fish",
+            "tide-theme-dump.fish",
+            "tide-colors.fish",
+        ):
             if (ROOT / name).exists():
                 shutil.copy(ROOT / name, self.config / name)
         (self.config / "functions").mkdir()
@@ -37,27 +42,47 @@ class TideColorsTest(unittest.TestCase):
             "    end\n"
             "end\n"
         )
-        self.env = dict(os.environ, XDG_CONFIG_HOME=self.temporary.name,
-                        PATH="/usr/bin:/bin", COPILOT="1", TERM="dumb")
+        self.env = dict(
+            os.environ,
+            XDG_CONFIG_HOME=self.temporary.name,
+            PATH="/usr/bin:/bin",
+            COPILOT="1",
+            TERM="dumb",
+        )
 
     def fish(self, script, interactive=False):
         args = [FISH]
         if interactive:
             args.append("--interactive")
-        result = subprocess.run(args + ["-c", script], env=self.env,
-                                text=True, capture_output=True, timeout=20)
+        result = subprocess.run(
+            args + ["-c", script],
+            check=False,
+            env=self.env,
+            text=True,
+            capture_output=True,
+            timeout=20,
+        )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result.stdout
 
     def assert_colors(self, interactive=True):
         script = "; ".join(f"printf '%s\\n' \"${name}\"" for name in COLORS)
-        self.assertEqual(self.fish(script, interactive).splitlines(), list(COLORS.values()))
+        self.assertEqual(
+            self.fish(script, interactive).splitlines(), list(COLORS.values())
+        )
 
     def test_startup_applies_colors_and_preserves_layout(self):
-        self.fish("set -U tide_left_prompt_items pwd vcs; set -U tide_right_prompt_items time")
+        self.fish(
+            "set -U tide_left_prompt_items pwd vcs; set -U tide_right_prompt_items time"
+        )
         self.assert_colors()
-        self.assertEqual(self.fish("echo $tide_left_prompt_items; echo $tide_right_prompt_items",
-                                   interactive=True), "pwd vcs\ntime\n")
+        self.assertEqual(
+            self.fish(
+                "echo $tide_left_prompt_items; echo $tide_right_prompt_items",
+                interactive=True,
+            ),
+            "pwd vcs\ntime\n",
+        )
 
     def test_next_startup_repairs_reinstall_defaults(self):
         self.assert_colors()
@@ -72,13 +97,21 @@ class TideColorsTest(unittest.TestCase):
         # A system package (e.g. fish-tide under /etc/fish) can't be hidden here.
         if self.fish("functions -q tide; echo $status") == "0\n":
             self.skipTest("Tide is installed outside the Fish configuration directory")
-        self.assertEqual(self.fish("set -qU tide_pwd_bg_color; echo $status", interactive=True), "1\n")
+        self.assertEqual(
+            self.fish("set -qU tide_pwd_bg_color; echo $status", interactive=True),
+            "1\n",
+        )
 
     def test_reapplying_colors_does_not_write_unchanged_variables(self):
         self.assert_colors()
-        self.assertEqual(self.fish(
-            "function color_changed --on-variable tide_pwd_bg_color; echo changed; end; "
-            "source \"$__fish_config_dir/tide-colors.fish\"", interactive=True), "")
+        self.assertEqual(
+            self.fish(
+                "function color_changed --on-variable tide_pwd_bg_color; echo changed; end; "
+                'source "$__fish_config_dir/tide-colors.fish"',
+                interactive=True,
+            ),
+            "",
+        )
 
     def test_dumped_theme_restores_colors_after_local_changes(self):
         self.fish("set -U tide_pwd_bg_color normal; set -U tide_aws_color yellow")
@@ -102,11 +135,15 @@ class TideColorsTest(unittest.TestCase):
         snapshot = self.fish('source "$__fish_config_dir/tide-theme-dump.fish"')
         self.assertIn("set -U tide_git_truncation_strategy\n", snapshot)
         for line in snapshot.splitlines():
-            self.assertEqual(line, line.rstrip(), f"Trailing whitespace in line: {line!r}")
+            self.assertEqual(
+                line, line.rstrip(), f"Trailing whitespace in line: {line!r}"
+            )
 
     def test_dumped_theme_parses_quoin_colors_from_tide_colors_file(self):
         colors_file = self.config / "tide-colors.fish"
-        colors_file.write_text(colors_file.read_text() + "\nset -U tide_go_bg_color 112233\n")
+        colors_file.write_text(
+            colors_file.read_text() + "\nset -U tide_go_bg_color 112233\n"
+        )
         self.fish("set -U tide_go_bg_color 112233")
         snapshot = self.fish('source "$__fish_config_dir/tide-theme-dump.fish"')
         self.assertNotIn("set -U tide_go_bg_color ", snapshot)

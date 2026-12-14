@@ -221,3 +221,9 @@ Run `python3 -m unittest discover -s tests` for isolated Tide color persistence
 checks. They require Fish and use a temporary configuration directory without
 changing the live universal variables. Parse changed Fish files with
 `fish --no-config --no-execute FILE`, then run `git diff --check`.
+
+The tests are linted with Ruff and type-checked with Pyright, configured in
+`ruff.toml` and `pyrightconfig.json`. Install both from the host's package
+manager (`brew install ruff pyright`, or `sudo pacman -S ruff pyright` on
+CachyOS), then run `make lint-python`. `make format-python` formats the tests
+and applies Ruff's safe fixes, and `make test` runs the test suite.

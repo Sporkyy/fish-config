@@ -22,6 +22,9 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
 - `tide-colors.fish`: generated Quoin color overrides, reapplied at interactive startup.
 - `tide-theme-dump.fish`: regenerates that snapshot from this host's settings.
 - `.githooks/pre-push`: scans outgoing commits with gitleaks when installed.
+- `tests/`: isolated Python tests (standard library only) for the Fish setup.
+- `Makefile`, `ruff.toml`, `pyrightconfig.json`: Python lint, format and type
+  checks for `tests/`, using the host's Ruff and Pyright.
 
 ## Change guidelines
 
@@ -57,8 +60,11 @@ back as `git`. Sourcing the theme on v7 migrates it immediately. Pulling this re
 
 ## Validation
 
-There is no build step. Run `python3 -m unittest discover -s tests` for isolated
-Tide color persistence checks. Parse each changed Fish file
+There is no build step. Run `python3 -m unittest discover -s tests` (or
+`make test`) for isolated configuration and Tide color persistence checks.
+After editing Python, run `make lint-python` (Ruff and Pyright) and fix type
+errors rather than silencing them; `make format-python` applies Ruff's
+formatting and safe fixes. Parse each changed Fish file
 without loading startup configuration, for example:
 
 ```sh
