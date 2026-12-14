@@ -10,7 +10,6 @@ gaming PC.
 - `conf.d/10-login.fish`: Homebrew `shellenv` and login permissions.
 - `conf.d/20-cachyos.fish`: guarded CachyOS notifications and shortcuts.
 - `conf.d/_pure_init.fish` and `conf.d/pure.fish`: empty masks that stop CachyOS's vendor Pure dependency from running alongside Tide.
-- `conf.d/uv.env.fish`: optional environment from uv's standalone installer.
 - `functions/`: shared helpers, including `brewup`, `fish_title`, `php-cs-fixer`, and `sudo`.
 - `fish_plugins`: Fisher plugin manifest.
 - `tide-theme.fish`: saved prompt settings, applied explicitly on each host.

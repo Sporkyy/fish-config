@@ -30,7 +30,7 @@ class FishConfigTest(unittest.TestCase):
 
         shutil.copy(ROOT / "config.fish", self.config / "config.fish")
         (self.config / "conf.d").mkdir()
-        for name in ("00-env.fish", "10-login.fish", "20-cachyos.fish", "_pure_init.fish", "pure.fish", "uv.env.fish"):
+        for name in ("00-env.fish", "10-login.fish", "20-cachyos.fish", "_pure_init.fish", "pure.fish"):
             shutil.copy(ROOT / "conf.d" / name, self.config / "conf.d" / name)
         (self.config / "functions").mkdir()
         for name in (

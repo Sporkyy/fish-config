@@ -15,7 +15,6 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
 - `conf.d/10-login.fish`: login-only Homebrew `shellenv` and permissions.
 - `conf.d/20-cachyos.fish`: selected CachyOS integrations and shortcuts.
 - `conf.d/_pure_init.fish` and `conf.d/pure.fish`: empty masks disabling vendor Pure hooks.
-- `conf.d/uv.env.fish`: optional uv environment setup.
 - `functions/`: autoloaded Fish helpers, one function per matching filename.
 - `fish_plugins`: Fisher plugin manifest; currently Fisher and the
   `plttn/tide` v7 fork.

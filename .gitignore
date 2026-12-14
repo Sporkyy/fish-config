@@ -11,6 +11,10 @@
 /conf.d/99-local.fish
 /local.fish
 
+# Written by uv's standalone installer to source ~/.local/bin/env.fish, which
+# only adds ~/.local/bin to PATH; 00-env.fish already does that on every host.
+/conf.d/uv.env.fish
+
 # Fisher/Tide-managed, reinstalled via `fisher update` from fish_plugins
 /completions/
 /themes/
