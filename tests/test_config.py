@@ -75,6 +75,15 @@ class FishConfigTest(unittest.TestCase):
             timeout=20,
         )
 
+    def write_linux_uname(self, bin_dir):
+        # On Darwin, 00-env.fish prepends /opt/homebrew/bin and friends when they
+        # exist, so a restricted PATH cannot hide host tools (eza, dust, macchina)
+        # on a Mac. Report Linux so only the Linux prefixes apply, which keeps
+        # tool-detection tests deterministic on every host.
+        uname_exe = bin_dir / "uname"
+        uname_exe.write_text("#!/bin/sh\necho Linux\n")
+        uname_exe.chmod(0o755)
+
     def test_docker_bin_not_duplicated_and_no_hardcoded_user(self):
         docker_bin = self.home / ".docker" / "bin"
         docker_bin.mkdir(parents=True)
@@ -359,6 +368,7 @@ class FishConfigTest(unittest.TestCase):
         jq_exe = fake_bin / "jq"
         jq_exe.write_text("#!/bin/sh\nexit 0\n")
         jq_exe.chmod(0o755)
+        self.write_linux_uname(fake_bin)
 
         spaced_dir = self.root / "Dir With Spaces" / "bin"
         spaced_dir.mkdir(parents=True)
@@ -582,9 +592,7 @@ class FishConfigTest(unittest.TestCase):
         # Fresh clone with no macchina/fastfetch and no fish_variables: silent greeting.
         empty_bin = self.root / "empty_bin"
         empty_bin.mkdir()
-        uname_exe = empty_bin / "uname"
-        uname_exe.write_text(f"#!/bin/sh\necho {platform.system()}\n")
-        uname_exe.chmod(0o755)
+        self.write_linux_uname(empty_bin)
         clean_env = {
             "HOME": str(self.home),
             "XDG_CONFIG_HOME": str(self.xdg_config),
@@ -632,9 +640,7 @@ class FishConfigTest(unittest.TestCase):
     def test_bat_manpager_local_fish_and_fallback_abbreviations(self):
         fake_bin = self.root / "tool_bin"
         fake_bin.mkdir()
-        uname_exe = fake_bin / "uname"
-        uname_exe.write_text(f"#!/bin/sh\necho {platform.system()}\n")
-        uname_exe.chmod(0o755)
+        self.write_linux_uname(fake_bin)
         for tool in ("bat", "col", "brew", "docker"):
             exe = fake_bin / tool
             exe.write_text("#!/bin/sh\nexit 0\n")
