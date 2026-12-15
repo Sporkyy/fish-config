@@ -1,0 +1,22 @@
+#!/bin/sh
+# gitleaks pre-commit hook: blocks commits whose staged changes contain
+# something that looks like a secret.
+#
+# This lives in .githooks/ (tracked) instead of .git/hooks/ (untracked)
+# so it travels with the repo across machines. Git doesn't pick it up
+# automatically on clone though; run this once per clone:
+#   git config core.hooksPath .githooks
+
+# shellcheck source=.githooks/_gitleaks.sh
+. "$(dirname "$0")/_gitleaks.sh"
+
+require_gitleaks commit
+
+repo_root=$(git rev-parse --show-toplevel) || exit 1
+
+if ! "$GITLEAKS" git --pre-commit --staged --redact --no-banner "$repo_root"; then
+    echo "gitleaks found a possible secret in staged changes." >&2
+    echo "Remove the secret, or if it's a false positive, allowlist it in .gitleaks.toml." >&2
+    echo "To bypass in an emergency, re-run with git commit --no-verify." >&2
+    exit 1
+fi

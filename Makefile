@@ -10,7 +10,7 @@ FORCE_ARG := $(if $(filter 1 true yes,$(FORCE)),--force,)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help lint-python format-python test link unlink link-status
+.PHONY: help lint-python format-python test scan-secrets link unlink link-status
 
 help: ## List every target
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -27,6 +27,9 @@ format-python: ## Format scripts/ and tests/ with Ruff and apply safe fixes
 
 test: ## Run the isolated Fish configuration tests
 	python3 -m unittest discover -s tests
+
+scan-secrets: ## Scan git history and staged/working diffs with gitleaks
+	@sh -c '. ./.githooks/_gitleaks.sh && require_gitleaks scan && "$$GITLEAKS" git --redact --no-banner . && "$$GITLEAKS" git --pre-commit --staged --redact --no-banner . && "$$GITLEAKS" git --pre-commit --redact --no-banner .'
 
 link: ## Symlink fish/ runtime files into ~/.config/fish and write config.fish loader
 	python3 scripts/link.py link $(TARGET_ARG) $(FORCE_ARG) $(DRY_RUN_ARG)

@@ -7,16 +7,13 @@
 # automatically on clone though; run this once per clone:
 #   git config core.hooksPath .githooks
 
+# shellcheck source=.githooks/_gitleaks.sh
+. "$(dirname "$0")/_gitleaks.sh"
+
+require_gitleaks push
+
+repo_root=$(git rev-parse --show-toplevel) || exit 1
 zero=0000000000000000000000000000000000000000
-
-if ! command -v gitleaks >/dev/null 2>&1; then
-    echo "warning: gitleaks not installed, skipping secret scan before push." >&2
-    echo "  macOS:   brew install gitleaks (Apple Silicon)" >&2
-    echo "           sudo port install gitleaks (Intel, MacPorts)" >&2
-    echo "  Arch:    pacman -S gitleaks (or yay -S gitleaks if not in extra)" >&2
-    exit 0
-fi
-
 status=0
 
 while read -r local_ref local_sha _ remote_sha; do
@@ -32,9 +29,10 @@ while read -r local_ref local_sha _ remote_sha; do
         range="$remote_sha..$local_sha"
     fi
 
-    if ! gitleaks git --log-opts="$range" .; then
+    if ! "$GITLEAKS" git --redact --no-banner --log-opts="$range" "$repo_root"; then
         echo "gitleaks found a possible secret in commits being pushed to $local_ref ($range)." >&2
         echo "Fix it, or if it's a false positive, allowlist it in .gitleaks.toml." >&2
+        echo "To bypass in an emergency, re-run with git push --no-verify." >&2
         status=1
     fi
 done

@@ -1,0 +1,21 @@
+title = "dotfiles gitleaks config"
+
+[extend]
+# Inherit all built-in gitleaks v8 detection rules.
+useDefault = true
+
+# Add allowlist entries below if a legitimate config or doc triggers a false
+# positive. Keep allowlists as narrow as possible (specific paths, regexes, or
+# historical commits) rather than ignoring whole directories.
+#
+# [allowlist]
+# description = "Narrow false-positive allowlist"
+# paths = [
+#     '''^path/to/specific-file$''',
+# ]
+# regexes = [
+#     '''exact-false-positive-pattern''',
+# ]
+# commits = [
+#     "commit-sha",
+# ]

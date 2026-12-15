@@ -17,7 +17,7 @@ isolated under `fish/`, linking only the runtime Fish files into `~/.config/fish
 - `fish/tide-theme.fish` and `fish/tide-theme-dump.fish`: saved prompt snapshot and dump script (run from the repository, not linked into `~/.config/fish/`).
 - `scripts/link.py` and `Makefile`: idempotent symlink/shim manager (`make link`, `make unlink`, `make link-status`) plus Python lint and test targets.
 - `README.md`, `AGENTS.md`, `TODO.md`: repository documentation, agent instructions, and future plans at the project root (not linked into `~/.config/fish/`).
-- `.githooks/pre-push`: scans outgoing commits with gitleaks when installed.
+- `.githooks/pre-commit` and `.githooks/pre-push`: fail-closed gitleaks hooks that scan staged changes on commit and outgoing commits on push (configured via `.gitleaks.toml`), backed up by `.github/workflows/gitleaks.yml` and `make scan-secrets`.
 
 Host-local state (`~/.config/fish/conf.d/99-local.fish`, `~/.config/fish/local.fish`,
 `~/.config/fish/fish_variables`, and Fisher-installed Tide files) stays in
@@ -72,7 +72,7 @@ source ~/GitHub/fish-config/fish/tide-theme.fish
 test -e ~/.config/fish/conf.d/99-local.fish; or cp ~/GitHub/fish-config/fish/conf.d/99-local.fish.example ~/.config/fish/conf.d/99-local.fish
 ```
 
-In VS Code, the "Enable gitleaks pre-push hook" task runs the same
+In VS Code, the "Enable gitleaks Git hooks" task runs the same
 `core.hooksPath` setting. Edit `~/.config/fish/conf.d/99-local.fish` for that
 machine, then open a new terminal. Install a Nerd Font and select it in the
 terminal for Tide's icons. To change the login shell, add the installed fish
@@ -265,7 +265,8 @@ the original notification preferences are restored locally. Its universal
 Run `python3 -m unittest discover -s tests` for isolated Tide color persistence
 checks. They require Fish and use a temporary configuration directory without
 changing the live universal variables. Parse changed Fish files with
-`fish --no-config --no-execute FILE`, then run `git diff --check`.
+`fish --no-config --no-execute FILE`, run `make scan-secrets` for an on-demand
+gitleaks scan of git history and working/staged changes, then run `git diff --check`.
 
 The Python scripts and tests (`scripts/` and `tests/`) are linted with Ruff and type-checked with Pyright, configured in
 `ruff.toml` and `pyrightconfig.json`. Install both from the host's package

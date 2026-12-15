@@ -11,6 +11,7 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
 ## File map
 
 - `README.md`, `AGENTS.md`, `TODO.md`: repository documentation, agent instructions, and future task tracker at the project root.
+- `docs/inventory/`: agent instructions (`INSTRUCTIONS.md`) and per-host sanitized inventory reports for planning the dotfiles expansion.
 - `fish/config.fish`: interactive abbreviations, `fish_greeting` banner, `bat` `MANPAGER`,
   Tide compatibility, terminal integrations, zoxide and fzf.
 - `fish/conf.d/00-env.fish`: environment, non-login Homebrew/ImageMagick fallback,
@@ -24,7 +25,8 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
 - `fish/tide-theme.fish`: shared snapshot of durable Tide settings.
 - `fish/tide-colors.fish`: generated Quoin color overrides, reapplied at interactive startup.
 - `fish/tide-theme-dump.fish`: regenerates that snapshot from this host's settings.
-- `.githooks/pre-push`: scans outgoing commits with gitleaks when installed.
+- `.githooks/pre-commit`, `.githooks/pre-push`, `.githooks/_gitleaks.sh`: fail-closed gitleaks hooks for staged changes and outgoing commits.
+- `.gitleaks.toml`, `.github/workflows/gitleaks.yml`: gitleaks rule/allowlist config and CI secret-scanning workflow.
 - `scripts/link.py`: manages symlinks from `fish/` and the `~/.config/fish/config.fish` loader shim across macOS and Linux.
 - `tests/`: isolated Python tests (standard library only) for the Fish setup and `scripts/link.py`.
 - `Makefile`, `ruff.toml`, `pyrightconfig.json`: symlink targets (`link`, `unlink`, `link-status`), test runner, and Python lint/format/type checks for `scripts/` and `tests/`.
@@ -66,7 +68,8 @@ back as `git`. Sourcing the theme on v7 migrates it immediately. Pulling this re
 There is no build step. Run `python3 -m unittest discover -s tests` (or
 `make test`) for isolated configuration, symlink manager, and Tide color persistence checks.
 Run `make link-status` (or `make link` after adding/removing files in `fish/conf.d/` or `fish/functions/`)
-to verify `~/.config/fish` links stay current.
+to verify `~/.config/fish` links stay current, and `make scan-secrets` to scan
+git history plus staged/working diffs with gitleaks.
 After editing Python, run `make lint-python` (Ruff and Pyright) and fix type
 errors rather than silencing them; `make format-python` applies Ruff's
 formatting and safe fixes. Parse each changed Fish file
