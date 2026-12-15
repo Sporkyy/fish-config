@@ -8,10 +8,10 @@
 # win over config.fish (abbreviations, FZF_* vars, prompt/interactive tweaks),
 # put them in gitignored ~/.config/fish/local.fish instead.
 #
-# This file is the tracked template. Copy it, then edit the copy:
-#   cp conf.d/99-local.fish.example conf.d/99-local.fish
+# This file is the tracked template. Copy it to ~/.config/fish/conf.d/99-local.fish, then edit the copy:
+#   cp fish/conf.d/99-local.fish.example ~/.config/fish/conf.d/99-local.fish
 #
-# The copy is gitignored, so anything in it stays on this machine.
+# Local files in ~/.config/fish/ (and /fish/conf.d/99-local.fish if copied inside the repo) stay untracked.
 
 # Google Drive mount (macOS only; the path embeds the account address)
 # if test (uname) = Darwin

@@ -239,7 +239,12 @@ if status is-interactive
 
     # Fish config shortcuts
     abbr -a reload 'source "$__fish_config_dir/config.fish"'
-    abbr -a fishconfig 'code "$__fish_config_dir/config.fish"'
+    set -l fish_config_source (status filename)
+    if test "$fish_config_source" = "$__fish_config_dir/config.fish"
+        abbr -a fishconfig 'code "$__fish_config_dir/config.fish"'
+    else
+        abbr -a fishconfig 'code '(string escape -- "$fish_config_source")
+    end
 
     # Git Shortcuts
     abbr -a g git

@@ -1,42 +1,59 @@
 # fish config
 
 Shared fish configuration for my MacBook Pro, Intel Mac Mini and CachyOS
-gaming PC.
+gaming PC. The repository lives in a standalone project folder (for example
+`~/GitHub/fish-config` on macOS, or `~/GitHub/fish-config` / `~/src/fish-config`
+on Linux) with repository docs and tooling at the root (`README.md`,
+`AGENTS.md`, `TODO.md`, `Makefile`, `scripts/`, `tests/`) and Fish files
+isolated under `fish/`, linking only the runtime Fish files into `~/.config/fish`.
 
 ## What syncs
 
-- `config.fish`: interactive abbreviations, `fish_greeting` banner, `bat` `MANPAGER`, prompt and terminal integrations.
-- `conf.d/00-env.fish`: architecture, tool paths, non-login Homebrew/ImageMagick env and Docker completions.
-- `conf.d/10-login.fish`: Homebrew `shellenv` and login permissions.
-- `conf.d/20-cachyos.fish`: guarded CachyOS notifications and shortcuts.
-- `conf.d/_pure_init.fish` and `conf.d/pure.fish`: empty masks that stop CachyOS's vendor Pure dependency from running alongside Tide.
-- `functions/`: shared helpers, including `brewup`, `fish_title`, `php-cs-fixer`, and `sudo`.
-- `fish_plugins`: Fisher plugin manifest.
-- `tide-theme.fish`: saved prompt settings, applied explicitly on each host.
-- `tide-colors.fish`: Quoin color overrides, restored at interactive startup.
+- `fish/config.fish`: interactive abbreviations, `fish_greeting` banner, `bat` `MANPAGER`, prompt and terminal integrations (sourced from a host-local loader shim at `~/.config/fish/config.fish`).
+- `fish/conf.d/*.fish`: `00-env.fish`, `10-login.fish`, `20-cachyos.fish`, `_pure_init.fish`, and `pure.fish` (linked individually into `~/.config/fish/conf.d/`).
+- `fish/functions/*.fish`: shared helpers, including `brewup`, `fish_title`, `php-cs-fixer`, and `sudo` (linked individually into `~/.config/fish/functions/`).
+- `fish/fish_plugins`: Fisher plugin manifest (linked into `~/.config/fish/`).
+- `fish/tide-colors.fish`: Quoin color overrides, restored at interactive startup (linked into `~/.config/fish/`).
+- `fish/tide-theme.fish` and `fish/tide-theme-dump.fish`: saved prompt snapshot and dump script (run from the repository, not linked into `~/.config/fish/`).
+- `scripts/link.py` and `Makefile`: idempotent symlink/shim manager (`make link`, `make unlink`, `make link-status`) plus Python lint and test targets.
+- `README.md`, `AGENTS.md`, `TODO.md`: repository documentation, agent instructions, and future plans at the project root (not linked into `~/.config/fish/`).
 - `.githooks/pre-push`: scans outgoing commits with gitleaks when installed.
 
-`conf.d/99-local.fish`, `local.fish`, and `fish_variables` are ignored by Git.
-`conf.d/99-local.fish` runs early (ideal for environment variables such as
-`HOMEBREW_CASK_OPTS`), while `local.fish` runs at the end of `config.fish` (for
-abbreviations or interactive overrides); `fish_variables` holds universal variables,
-plugin state and prompt caches. Plugins installed by Fisher are also ignored.
+Host-local state (`~/.config/fish/conf.d/99-local.fish`, `~/.config/fish/local.fish`,
+`~/.config/fish/fish_variables`, and Fisher-installed Tide files) stays in
+`~/.config/fish/` outside Git. `conf.d/99-local.fish` runs early (ideal for
+environment variables such as `HOMEBREW_CASK_OPTS`), while `local.fish` runs at
+the end of `config.fish` (for abbreviations or interactive overrides);
+`fish_variables` holds universal variables, plugin state and prompt caches.
 Pulling config does not install tools, update plugins or apply the saved theme.
 
 ## Set up a new machine
 
 Back up any existing `~/.config/fish` first. Install fish using the machine's
 package manager (on a Mac, see [which one](#package-manager)), then clone this
-repository there. On CachyOS, also install the `fish-tide` package through
-pacman; it provides Tide system-wide. From fish on every host:
+repository to `~/GitHub/fish-config` (or another directory of your choice). On
+CachyOS, also install the `fish-tide` package through pacman; it provides Tide
+system-wide. From fish on every host:
 
 ```fish
-cd ~/.config/fish
+cd ~/GitHub/fish-config
 git config core.hooksPath .githooks
+make link
 ```
 
+`make link` creates individual symlinks in `~/.config/fish` (respecting
+`$FISH_CONFIG_DIR` and `$XDG_CONFIG_HOME` when set), prunes stale symlinks
+pointing into this repository, and writes a `# >>> fish-config managed >>>`
+loader shim in `~/.config/fish/config.fish`. Useful flags:
+
+- `make link DRY_RUN=1`: preview changes without touching files.
+- `make link FORCE=1`: back up conflicting files into `~/.config/fish/.fish-config-backup-*` before replacing.
+- `make link FISH_CONFIG_DIR=/path/to/fish`: target a custom directory.
+- `make link-status`: check whether all managed links and the loader shim are up to date.
+- `make unlink`: remove managed symlinks and strip the managed block from `~/.config/fish/config.fish`.
+
 On the Macs, install Fisher if needed and install the plugins from
-`fish_plugins`:
+`fish/fish_plugins`:
 
 ```fish
 if not type -q fisher
@@ -47,36 +64,63 @@ fisher update
 
 On CachyOS, skip the Fisher commands above to avoid installing a second Tide
 copy that shadows the package. On every host, apply the shared theme and
-create local settings if needed:
+create local settings in `~/.config/fish` if needed:
 
 ```fish
-source tide-theme.fish
+source ~/GitHub/fish-config/fish/tide-theme.fish
 # Only copy the template if no local settings file exists yet.
-test -e conf.d/99-local.fish; or cp conf.d/99-local.fish.example conf.d/99-local.fish
+test -e ~/.config/fish/conf.d/99-local.fish; or cp ~/GitHub/fish-config/fish/conf.d/99-local.fish.example ~/.config/fish/conf.d/99-local.fish
 ```
 
 In VS Code, the "Enable gitleaks pre-push hook" task runs the same
-`core.hooksPath` setting. Edit the local file for that machine, then open a
-new terminal. Install a
-Nerd Font and select it in the terminal for Tide's icons. To change the login
-shell, add the installed fish executable to `/etc/shells` if needed, then use
-that same path with `chsh -s`.
+`core.hooksPath` setting. Edit `~/.config/fish/conf.d/99-local.fish` for that
+machine, then open a new terminal. Install a Nerd Font and select it in the
+terminal for Tide's icons. To change the login shell, add the installed fish
+executable to `/etc/shells` if needed, then use that same path with `chsh -s`.
 
 ## Sync existing machines
 
 Commit intended shared changes before pulling. Use `git pull --ff-only` for
 a routine update; if histories diverge, review and merge the changes instead
-of resetting either machine. Then open a new terminal to load all startup
-files. The `reload` abbreviation only reloads `config.fish`.
+of resetting either machine. Whenever files in `fish/conf.d/` or `fish/functions/` are
+added or removed, run `make link` to add new symlinks and prune stale ones. Then
+open a new terminal to load all startup files. The `reload` abbreviation only
+reloads `config.fish`.
 
 Run `fisher update` on the Macs when you want to refresh plugins; CachyOS
 updates Tide through its package instead. To adopt the shared
-prompt snapshot, run `source tide-theme.fish`, then `exec fish` in each open
-shell. After changing the prompt with
-`tide configure`, save it with `./tide-theme-dump.fish > tide-theme.fish`.
-The OS icon is detected on the destination host.
+prompt snapshot, run `source ~/GitHub/fish-config/fish/tide-theme.fish`, then
+`exec fish` in each open shell. After changing the prompt with
+`tide configure`, save it with `./fish/tide-theme-dump.fish > fish/tide-theme.fish` from
+the repository. The OS icon is detected on the destination host.
 
-Quoin's five color overrides live separately in `tide-colors.fish`. Interactive
+## Migrating an existing `~/.config/fish` clone
+
+If a host currently has this repository cloned directly in `~/.config/fish`:
+
+```fish
+# 1. Clone the repository into its standalone folder (or move ~/.config/fish/.git).
+mkdir -p ~/GitHub
+git clone (git -C ~/.config/fish remote get-url origin) ~/GitHub/fish-config
+cd ~/GitHub/fish-config
+git config core.hooksPath .githooks
+
+# 2. Link runtime files into ~/.config/fish (identical files become symlinks/shim;
+#    use FORCE=1 if Docker Desktop or local edits left ~/.config/fish/config.fish modified).
+make link
+
+# 3. Verify links, then remove leftover repo metadata from ~/.config/fish while keeping
+#    fish_variables, conf.d/99-local.fish, local.fish, and Fisher/Tide files intact.
+make link-status
+rm -rf ~/.config/fish/.git ~/.config/fish/.githooks ~/.config/fish/.vscode \
+    ~/.config/fish/.ruff_cache ~/.config/fish/scripts ~/.config/fish/tests
+rm -f ~/.config/fish/.gitignore ~/.config/fish/AGENTS.md ~/.config/fish/Makefile \
+    ~/.config/fish/README.md ~/.config/fish/TODO.md ~/.config/fish/pyrightconfig.json \
+    ~/.config/fish/ruff.toml ~/.config/fish/tide-theme.fish \
+    ~/.config/fish/tide-theme-dump.fish ~/.config/fish/conf.d/99-local.fish.example
+```
+
+Quoin's five color overrides live separately in `fish/tide-colors.fish`. Interactive
 startup reapplies them when Tide is installed, writing only changed values.
 A reinstall or `tide configure` can replace colors in the current shell; the
 next shell restores them. To restore immediately, run:
@@ -88,12 +132,12 @@ tide reload
 
 The full theme snapshot also loads this overlay, and the dump script leaves
 these five colors out of snapshots. Prompt layout, icons and other settings
-remain in `tide-theme.fish` and are still applied explicitly.
+remain in `fish/tide-theme.fish` and are still applied explicitly.
 
 Use Quoin's matching terminal palette in iTerm2 and Alacritty. The standalone
 overlay is generated in the Quoin project as `themes/tide/quoin.fish`. After
 changing Quoin's palette, run `make gen` there and copy that artifact to this
-repository's `tide-colors.fish`. Commit the refreshed copy with the shared Fish
+repository's `fish/tide-colors.fish`. Commit the refreshed copy with the shared Fish
 configuration. Shell startup needs no Quoin checkout or network access.
 
 The `git-reset-*` helpers deliberately discard changes. In particular,
@@ -161,8 +205,9 @@ PrivilegesCLI when installed, then runs system sudo.
 ### Apps
 
 VS Code is detected under both `~/Applications` and `/Applications`.
-Docker Desktop may rewrite its PATH block in `config.fish`; review that diff
-before committing, retaining the portable `$HOME` path and Darwin guard.
+Because `~/.config/fish/config.fish` is a host-local loader shim, any PATH block
+Docker Desktop writes there stays local to that machine and no longer dirties
+the repository.
 
 ## CachyOS
 
@@ -222,8 +267,8 @@ checks. They require Fish and use a temporary configuration directory without
 changing the live universal variables. Parse changed Fish files with
 `fish --no-config --no-execute FILE`, then run `git diff --check`.
 
-The tests are linted with Ruff and type-checked with Pyright, configured in
+The Python scripts and tests (`scripts/` and `tests/`) are linted with Ruff and type-checked with Pyright, configured in
 `ruff.toml` and `pyrightconfig.json`. Install both from the host's package
 manager (`brew install ruff pyright`, or `sudo pacman -S ruff pyright` on
-CachyOS), then run `make lint-python`. `make format-python` formats the tests
+CachyOS), then run `make lint-python`. `make format-python` formats `scripts/` and `tests/`
 and applies Ruff's safe fixes, and `make test` runs the test suite.

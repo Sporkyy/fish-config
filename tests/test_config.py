@@ -12,6 +12,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FISH_DIR = ROOT / "fish"
 # Empty when Fish is missing, which skipUnless treats as false.
 FISH = shutil.which("fish") or ""
 
@@ -28,7 +29,7 @@ class FishConfigTest(unittest.TestCase):
         self.config = self.xdg_config / "fish"
         self.config.mkdir(parents=True)
 
-        shutil.copy(ROOT / "config.fish", self.config / "config.fish")
+        shutil.copy(FISH_DIR / "config.fish", self.config / "config.fish")
         (self.config / "conf.d").mkdir()
         for name in (
             "00-env.fish",
@@ -37,7 +38,7 @@ class FishConfigTest(unittest.TestCase):
             "_pure_init.fish",
             "pure.fish",
         ):
-            shutil.copy(ROOT / "conf.d" / name, self.config / "conf.d" / name)
+            shutil.copy(FISH_DIR / "conf.d" / name, self.config / "conf.d" / name)
         (self.config / "functions").mkdir()
         for name in (
             "_cachyos_untar.fish",
@@ -53,7 +54,7 @@ class FishConfigTest(unittest.TestCase):
             "php-cs-fixer.fish",
             "sudo.fish",
         ):
-            shutil.copy(ROOT / "functions" / name, self.config / "functions" / name)
+            shutil.copy(FISH_DIR / "functions" / name, self.config / "functions" / name)
 
         self.env = {
             "HOME": str(self.home),

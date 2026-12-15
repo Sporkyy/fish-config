@@ -1,6 +1,8 @@
 # Project context
 
-This repository is the user's live `~/.config/fish` directory, shared between
+This repository holds the user's shared Fish configuration (typically cloned to
+`~/GitHub/fish-config` on macOS or a project directory on Linux) and links
+runtime files from `fish/` into `~/.config/fish` via `make link`. It is shared between
 macOS (Intel and Apple Silicon) and CachyOS Linux. Apple Silicon Macs use
 Homebrew; Intel Macs such as the Mac Mini use MacPorts under `/opt/local`,
 because Homebrew has deprecated Intel macOS. Changes can affect the next
@@ -8,23 +10,24 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
 
 ## File map
 
-- `config.fish`: interactive abbreviations, `fish_greeting` banner, `bat` `MANPAGER`,
+- `README.md`, `AGENTS.md`, `TODO.md`: repository documentation, agent instructions, and future task tracker at the project root.
+- `fish/config.fish`: interactive abbreviations, `fish_greeting` banner, `bat` `MANPAGER`,
   Tide compatibility, terminal integrations, zoxide and fzf.
-- `conf.d/00-env.fish`: environment, non-login Homebrew/ImageMagick fallback,
+- `fish/conf.d/00-env.fish`: environment, non-login Homebrew/ImageMagick fallback,
   and portable tool paths for all shells.
-- `conf.d/10-login.fish`: login-only Homebrew `shellenv` and permissions.
-- `conf.d/20-cachyos.fish`: selected CachyOS integrations and shortcuts.
-- `conf.d/_pure_init.fish` and `conf.d/pure.fish`: empty masks disabling vendor Pure hooks.
-- `functions/`: autoloaded Fish helpers, one function per matching filename.
-- `fish_plugins`: Fisher plugin manifest; currently Fisher and the
+- `fish/conf.d/10-login.fish`: login-only Homebrew `shellenv` and permissions.
+- `fish/conf.d/20-cachyos.fish`: selected CachyOS integrations and shortcuts.
+- `fish/conf.d/_pure_init.fish` and `fish/conf.d/pure.fish`: empty masks disabling vendor Pure hooks.
+- `fish/functions/`: autoloaded Fish helpers, one function per matching filename.
+- `fish/fish_plugins`: Fisher plugin manifest; currently Fisher and the
   `plttn/tide` v7 fork.
-- `tide-theme.fish`: shared snapshot of durable Tide settings.
-- `tide-colors.fish`: generated Quoin color overrides, reapplied at interactive startup.
-- `tide-theme-dump.fish`: regenerates that snapshot from this host's settings.
+- `fish/tide-theme.fish`: shared snapshot of durable Tide settings.
+- `fish/tide-colors.fish`: generated Quoin color overrides, reapplied at interactive startup.
+- `fish/tide-theme-dump.fish`: regenerates that snapshot from this host's settings.
 - `.githooks/pre-push`: scans outgoing commits with gitleaks when installed.
-- `tests/`: isolated Python tests (standard library only) for the Fish setup.
-- `Makefile`, `ruff.toml`, `pyrightconfig.json`: Python lint, format and type
-  checks for `tests/`, using the host's Ruff and Pyright.
+- `scripts/link.py`: manages symlinks from `fish/` and the `~/.config/fish/config.fish` loader shim across macOS and Linux.
+- `tests/`: isolated Python tests (standard library only) for the Fish setup and `scripts/link.py`.
+- `Makefile`, `ruff.toml`, `pyrightconfig.json`: symlink targets (`link`, `unlink`, `link-status`), test runner, and Python lint/format/type checks for `scripts/` and `tests/`.
 
 ## Change guidelines
 
@@ -35,12 +38,12 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
 - Keep interactive work inside `status is-interactive` and login-only work
   inside `status is-login`. Noninteractive shells should remain quiet and fast.
 - Prefer abbreviations for command shortcuts, following the existing style.
-- Keep machine-specific environment settings in ignored `conf.d/99-local.fish`
-  (tracked template: `conf.d/99-local.fish.example`) and late interactive or
-  abbreviation overrides in ignored `local.fish` (sourced at the end of `config.fish`).
+- Keep machine-specific environment settings in `~/.config/fish/conf.d/99-local.fish`
+  (tracked template: `fish/conf.d/99-local.fish.example`) and late interactive or
+  abbreviation overrides in `~/.config/fish/local.fish` (sourced at the end of `fish/config.fish`).
 - `fish_variables` and its temporary files contain local universal variables,
   plugin state and prompt caches. Do not commit them or edit them by hand.
-- Fisher-managed plugin files are ignored. Modify shared configuration rather
+- Fisher-managed plugin files live in `~/.config/fish` (ignored if still in an unmigrated clone). Modify shared configuration rather
   than vendoring or editing installed plugins or files under `/etc/fish`.
 - Preserve existing uncommitted work and keep fixes scoped to the request.
   The `git-reset-*` helpers discard work; do not use them for routine sync.
@@ -52,23 +55,25 @@ CachyOS host through the system `fish-tide` package under `/etc/fish`. Do not
 run `fisher update` on CachyOS; it would install a second Tide copy that
 shadows the package and resets the theme to Tide's defaults.
 Tide v7 renamed the `git`/`jj` prompt items to `vcs`.
-Package upgrades skip Fisher's update event, so `config.fish` emits
+Package upgrades skip Fisher's update event, so `fish/config.fish` emits
 `_tide_init_update` once per `tide --version`, tracked in the universal
 `_tide_config_version`. Preserve this; it works on both v6 and v7.
-The saved theme keeps v6 item names, and `tide-theme-dump.fish` writes `vcs`
+The saved theme keeps v6 item names, and `fish/tide-theme-dump.fish` writes `vcs`
 back as `git`. Sourcing the theme on v7 migrates it immediately. Pulling this repository does not install plugins or apply themes.
 
 ## Validation
 
 There is no build step. Run `python3 -m unittest discover -s tests` (or
-`make test`) for isolated configuration and Tide color persistence checks.
+`make test`) for isolated configuration, symlink manager, and Tide color persistence checks.
+Run `make link-status` (or `make link` after adding/removing files in `fish/conf.d/` or `fish/functions/`)
+to verify `~/.config/fish` links stay current.
 After editing Python, run `make lint-python` (Ruff and Pyright) and fix type
 errors rather than silencing them; `make format-python` applies Ruff's
 formatting and safe fixes. Parse each changed Fish file
 without loading startup configuration, for example:
 
 ```sh
-fish --no-config --no-execute config.fish
+fish --no-config --no-execute fish/config.fish
 git diff --check
 ```
 

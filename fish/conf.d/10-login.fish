@@ -36,7 +36,7 @@ if status is-login
 
         # Cask install dir is per-host, so it lives in 99-local.fish instead of
         # here; anything in a tracked file would apply on every macOS machine
-        # (see conf.d/99-local.fish.example)
+        # (see fish/conf.d/99-local.fish.example)
 
         # MARK: ImageMagick ($HOMEBREW_PREFIX comes from the shellenv sourced above)
         if test -d "$HOMEBREW_PREFIX/opt/imagemagick"

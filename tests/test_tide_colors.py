@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FISH_DIR = ROOT / "fish"
 # Empty when Fish is missing, which skipUnless treats as false.
 FISH = shutil.which("fish") or ""
 COLORS = {
@@ -32,8 +33,8 @@ class TideColorsTest(unittest.TestCase):
             "tide-theme-dump.fish",
             "tide-colors.fish",
         ):
-            if (ROOT / name).exists():
-                shutil.copy(ROOT / name, self.config / name)
+            if (FISH_DIR / name).exists():
+                shutil.copy(FISH_DIR / name, self.config / name)
         (self.config / "functions").mkdir()
         (self.config / "functions/tide.fish").write_text(
             "function tide\n"

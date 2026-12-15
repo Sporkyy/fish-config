@@ -3,12 +3,12 @@
 # fish_variables itself is gitignored (see .gitignore for why).
 #
 # Apply it on a fresh clone, after `fisher update` has installed tide:
-#   source tide-theme.fish
+#   source fish/tide-theme.fish
 #
 # These are universal variables, so sourcing once is enough — they persist
 # into fish_variables and survive restarts. Running `tide configure` later
 # overwrites them; re-snapshot with:
-#   ./tide-theme-dump.fish > tide-theme.fish
+#   ./fish/tide-theme-dump.fish > fish/tide-theme.fish
 #
 # Only durable tide_* settings are captured here. The _tide_prompt_* render
 # cache and _tide_left_items/_tide_right_items are derived by tide at

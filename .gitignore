@@ -3,26 +3,27 @@
 
 # Universal variables: mostly machine/session churn (tide prompt render
 # cache) plus absolute paths that don't carry across macOS/Linux.
-/fish_variables*
-/tests/__pycache__/
+/fish/fish_variables*
+/.ruff_cache/
+**/__pycache__/
 
 # Machine-local overrides: personal paths, account names, per-host settings.
-# Tracked template lives at conf.d/99-local.fish.example.
-/conf.d/99-local.fish
-/local.fish
+# Tracked template lives at fish/conf.d/99-local.fish.example.
+/fish/conf.d/99-local.fish
+/fish/local.fish
 
 # Written by uv's standalone installer to source ~/.local/bin/env.fish, which
-# only adds ~/.local/bin to PATH; 00-env.fish already does that on every host.
-/conf.d/uv.env.fish
+# only adds ~/.local/bin to PATH; fish/conf.d/00-env.fish already does that on every host.
+/fish/conf.d/uv.env.fish
 
-# Fisher/Tide-managed, reinstalled via `fisher update` from fish_plugins
-/completions/
-/themes/
-/conf.d/_tide_init.fish
-/conf.d/fish_frozen_key_bindings.fish
-/functions/_tide_*
-/functions/tide/
-/functions/tide.fish
-/functions/fisher.fish
-/functions/fish_prompt.fish
-/functions/fish_mode_prompt.fish
+# Fisher/Tide-managed, reinstalled via `fisher update` from fish/fish_plugins
+/fish/completions/
+/fish/themes/
+/fish/conf.d/_tide_init.fish
+/fish/conf.d/fish_frozen_key_bindings.fish
+/fish/functions/_tide_*
+/fish/functions/tide/
+/fish/functions/tide.fish
+/fish/functions/fisher.fish
+/fish/functions/fish_prompt.fish
+/fish/functions/fish_mode_prompt.fish
