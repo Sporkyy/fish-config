@@ -17,7 +17,8 @@ Confirm which profile you are running on before writing the report. On the MacBo
 | `mbp-home` | `docs/inventory/mbp-home.md` | MacBook Pro — personal account | macOS (`arm64`), Homebrew |
 | `mbp-work` | `docs/inventory/mbp-work.md` | MacBook Pro — work account | macOS (`arm64`), Homebrew |
 | `cachyos` | `docs/inventory/cachyos.md` | Gaming PC — personal account | CachyOS Linux (`x86_64`), `pacman` / AUR |
-| `mac-mini-work` | `docs/inventory/mac-mini-work.md` | Work Mac Mini — work account | macOS (`x86_64` Intel), MacPorts (plus optional legacy Homebrew) |
+| `mac-mini` | `docs/inventory/mac-mini.md` | Mac Mini — personal account | macOS (`x86_64` Intel), MacPorts (plus optional legacy Homebrew) |
+| `mac-studio` | `docs/inventory/mac-studio.md` | Work Mac Studio — work account | macOS (`arm64`), Homebrew |
 
 ---
 
@@ -88,7 +89,7 @@ Explicitly note findings that affect the repo design choice:
 
 ## 5. Standardized Output Template
 
-Write `docs/inventory/<profile>.md` using this exact structure so all four reports can be compared side by side.
+Write `docs/inventory/<profile>.md` using this exact structure so all five reports can be compared side by side.
 
 Allowed values for **Suggested Disposition**:
 - `Sync shared` — identical across machines (or uses native OS guards/includes cleanly)
@@ -101,7 +102,7 @@ Allowed values for **Suggested Disposition**:
 # Dotfiles Inventory: <profile-slug>
 
 - **Collected:** YYYY-MM-DD
-- **Host / Account Role:** <e.g. MacBook Pro (personal) | MacBook Pro (work) | CachyOS Gaming PC (personal) | Work Mac Mini (work)>
+- **Host / Account Role:** <e.g. MacBook Pro (personal) | MacBook Pro (work) | CachyOS Gaming PC (personal) | Mac Mini (personal) | Work Mac Studio (work)>
 - **OS & Arch:** <e.g. macOS 15.x (arm64) | CachyOS Linux (x86_64)>
 - **Shell:** <e.g. fish 4.x>
 - **Repo Path:** `~/GitHub/fish-config`
