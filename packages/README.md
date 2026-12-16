@@ -1,0 +1,77 @@
+# Minimal Shared Tools (DRAFT)
+
+> **DRAFT** — work in progress; review, trim, or split before relying on these manifests for
+> automated installs.
+
+Curated cross-platform toolset wired into [fish/config.fish](../fish/config.fish),
+[git/config](../git/config), [gh/config.yml](../gh/config.yml), and repo development/hooks, mapped
+across your three package managers.
+
+## Tiers
+
+1. **Core (required):** Shell, prompt, Git, secret scanner, and Python 3 for `scripts/link.py` and
+   tests.
+2. **Wired CLI:** Tools directly referenced by shared Fish abbreviations, Git config (`delta`,
+   `git-lfs`), and `gh`.
+3. **Repo dev & optional CLI:** Linters/type-checkers (`ruff`, `pyright`, `shellcheck`, `shfmt`),
+   `uv`, `jj`, and modern `bash` on macOS.
+4. **Apps (corporate-safe vs. personal/unsigned):** `Brewfile.core` stays safe for managed work Macs
+   (`mac-studio`, `mbp-work`). Unsigned or personal-only apps (such as `alacritty` and Desktop+)
+   stay out of corporate-safe manifests.
+
+## Cross-Host Matrix
+
+| Tool                             | Homebrew (Apple Silicon)                     | MacPorts (Intel Mac)                              | `pacman` / `paru` (CachyOS)                  | Notes                                     |
+| :------------------------------- | :------------------------------------------- | :------------------------------------------------ | :------------------------------------------- | :---------------------------------------- |
+| Fish shell                       | `fish`                                       | `fish`                                            | `fish`                                       | Required                                  |
+| Tide v7 prompt                   | _(Fisher `fish_plugins`)_                    | _(Fisher `fish_plugins`)_                         | `fish-tide` _(AUR)_                          | CachyOS uses system package               |
+| Git                              | `git`                                        | `git`                                             | `git`                                        | Required                                  |
+| Secret scanner                   | `gitleaks`                                   | `gitleaks`                                        | `gitleaks`                                   | Required by `.githooks/`                  |
+| Python 3                         | `python@3.14`                                | `python314`                                       | `python`                                     | Required for `scripts/link.py`            |
+| GitHub CLI                       | `gh`                                         | `gh`                                              | `github-cli`                                 | Wired into `gh/` & Linux Git creds        |
+| Syntax-highlighted diffs         | `git-delta`                                  | `git-delta`                                       | `git-delta`                                  | Wired into `git/config`                   |
+| Git LFS                          | `git-lfs`                                    | `git-lfs`                                         | `git-lfs`                                    | Wired into `git/config`                   |
+| Fixup commits                    | `git-absorb`                                 | `git-absorb`                                      | `git-absorb`                                 | `gabs` / `gabsr` abbrs                    |
+| Modern `ls` / `cat`              | `eza`, `bat`                                 | `eza`, `bat`                                      | `eza`, `bat`                                 | `ls`/`cat`/`MANPAGER`                     |
+| Search & navigation              | `ripgrep`, `fd`, `fzf`, `zoxide`             | `ripgrep`, `fd`, `fzf`, `zoxide`                  | `ripgrep`, `fd`, `fzf`, `zoxide`             | `rg`, `fdf`, `fzf`, `z`/`zi`              |
+| Disk, process & text             | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq` | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq`      | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq` | Wired into Fish abbrs                     |
+| Simplified man pages             | `tlrc`                                       | `tealdeer`                                        | `tealdeer`                                   | `help` abbr (`tldr`)                      |
+| Greeting banner                  | `macchina` _(or `fastfetch`)_                | `fastfetch` _(or Cargo `macchina`)_               | `fastfetch`                                  | Used by `fish_greeting`                   |
+| Repo lint & shell tools          | `ruff`, `pyright`, `shellcheck`, `shfmt`     | `shellcheck`, `shfmt` _(verify `ruff`/`pyright`)_ | `ruff`, `pyright`, `shellcheck`, `shfmt`     | `make lint-python`, hook checks           |
+| Extra dev CLI                    | `uv`, `jj`, `hyperfine`, `tokei`             | `uv`, `jujutsu`, `hyperfine`, `tokei`             | `uv`, `jujutsu`, `hyperfine`, `tokei`        | `bench`, `loc`, Python tools              |
+| Modern Bash                      | `bash`                                       | `bash`                                            | _(system `bash`)_                            | `bash` abbr on macOS                      |
+| Terminal (work-safe vs personal) | `iterm2` _(cask)_                            | _(vendor iTerm2/Alacritty)_                       | `alacritty`                                  | Unsigned apps stay out of `Brewfile.core` |
+
+## Known Host Gaps (from Inventories)
+
+- **`cachyos`:** Missing `git-delta` (`sudo pacman -S git-delta`); confirm `git-lfs` / `eza` / `bat`
+  / `fd` / `fzf` / `zoxide` if desired.
+- **`mac-mini`:** Missing `ruff` and `pyright` for `make lint-python`, and `git-lfs` referenced in
+  `git/config`.
+- **`mac-studio`:** `brew bundle check --file=packages/Brewfile.core` reports 5 missing formulas:
+  `git-lfs`, `fzf`, `zoxide`, `jq`, and `pyright`.
+
+## Draft Usage (Fish)
+
+### Apple Silicon macOS (Homebrew)
+
+```fish
+brew bundle check --file=packages/Brewfile.core
+# To install missing items (review the file first):
+brew bundle install --file=packages/Brewfile.core
+```
+
+### Intel macOS (`mac-mini`, MacPorts)
+
+```fish
+set ports (string match -rv '^\s*(#|$)' < packages/macports.txt)
+sudo port install $ports
+```
+
+### CachyOS Linux (`pacman` + `paru`)
+
+```fish
+set pkgs (string match -rv '^\s*(#|$)' < packages/cachyos.txt)
+sudo pacman -S --needed $pkgs
+paru -S --needed fish-tide 1password-cli
+```

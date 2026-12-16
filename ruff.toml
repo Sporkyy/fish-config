@@ -6,6 +6,5 @@
 target-version = "py314"
 
 [lint]
-# Ruff's defaults, plus pyupgrade: syntax and library calls that the target
-# Python has a newer form of.
-extend-select = ["UP"]
+# Ruff's defaults, plus pyupgrade and isort-compatible import sorting.
+extend-select = ["UP", "I"]

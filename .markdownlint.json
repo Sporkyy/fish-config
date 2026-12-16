@@ -1,0 +1,6 @@
+{
+  "extends": "markdownlint/style/prettier",
+  "default": true,
+  "MD024": { "siblings_only": true },
+  "MD033": { "allowed_elements": ["kbd"] }
+}

@@ -1,0 +1,47 @@
+# DRAFT: Curated core Homebrew manifest for Apple Silicon Macs (corporate-safe).
+# Unsigned or personal-only apps (e.g. alacritty, desktop-plus) are intentionally omitted.
+# Review and trim before running `brew bundle install --file=packages/Brewfile.core`.
+
+# --- Core (required) ---
+brew "fish"
+brew "git"
+brew "gitleaks"
+brew "python@3.14"
+
+# --- Wired CLI (fish/config.fish, git/config, gh/config.yml) ---
+brew "gh"
+brew "git-delta"
+brew "git-lfs"
+brew "git-absorb"
+brew "eza"
+brew "bat"
+brew "ripgrep"
+brew "fd"
+brew "fzf"
+brew "zoxide"
+brew "dust"
+brew "duf"
+brew "procs"
+brew "bottom"
+brew "sd"
+brew "jq"
+brew "tlrc"
+brew "macchina"
+brew "fastfetch"
+brew "bash"
+
+# --- Repo dev & optional CLI ---
+brew "ruff"
+brew "pyright"
+brew "shellcheck"
+brew "shfmt"
+brew "hyperfine"
+brew "tokei"
+brew "uv"
+brew "jj"
+
+# --- Corporate-safe terminal, CLI cask & Tide Nerd Fonts ---
+cask "iterm2"
+cask "1password-cli"
+cask "font-meslo-lg-nerd-font"
+cask "font-terminess-ttf-nerd-font"

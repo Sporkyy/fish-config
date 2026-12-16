@@ -1,19 +1,57 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "Enable gitleaks Git hooks",
-            "detail": "Point this clone's Git hooks at the tracked .githooks directory.",
-            "type": "process",
-            "command": "git",
-            "args": ["config", "core.hooksPath", ".githooks"],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": [],
-            "presentation": {
-                "reveal": "silent"
-            }
-        }
-    ]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Enable gitleaks Git hooks",
+      "detail": "Point this clone's Git hooks at the tracked .githooks directory.",
+      "type": "process",
+      "command": "git",
+      "args": ["config", "core.hooksPath", ".githooks"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent"
+      }
+    },
+    {
+      "label": "Run Tests",
+      "type": "shell",
+      "command": "make test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run All Checks",
+      "type": "shell",
+      "command": "make check",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Format Markdown",
+      "type": "shell",
+      "command": "make format-md",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    }
+  ]
 }

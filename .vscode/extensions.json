@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "davidanson.vscode-markdownlint",
+    "charliermarsh.ruff",
+    "bmalehorn.vscode-fish",
+    "ms-vscode.makefile-tools"
+  ]
+}

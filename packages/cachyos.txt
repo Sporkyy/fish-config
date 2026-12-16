@@ -1,0 +1,43 @@
+# DRAFT: Curated core pacman manifest for CachyOS Linux.
+# Review and trim before installing (`sudo pacman -S --needed ...`).
+
+# --- Core (required) ---
+fish
+git
+gitleaks
+python
+
+# --- Wired CLI (fish/config.fish, git/config, gh/config.yml) ---
+github-cli
+git-delta
+git-lfs
+git-absorb
+eza
+bat
+ripgrep
+fd
+fzf
+zoxide
+dust
+duf
+procs
+bottom
+sd
+jq
+tealdeer
+fastfetch
+
+# --- Repo dev & optional CLI ---
+ruff
+pyright
+shellcheck
+shfmt
+hyperfine
+tokei
+uv
+jujutsu
+alacritty
+
+# --- AUR packages (install separately with `paru -S --needed ...`) ---
+# fish-tide
+# 1password-cli

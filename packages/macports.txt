@@ -1,0 +1,41 @@
+# DRAFT: Curated core MacPorts manifest for Intel macOS (mac-mini).
+# Review and trim before installing.
+
+# --- Core (required) ---
+fish
+git
+gitleaks
+python314
+
+# --- Wired CLI (fish/config.fish, git/config, gh/config.yml) ---
+gh
+git-delta
+git-lfs
+git-absorb
+eza
+bat
+ripgrep
+fd
+fzf
+zoxide
+dust
+duf
+procs
+bottom
+sd
+jq
+tealdeer
+fastfetch
+bash
+
+# --- Repo dev & optional CLI ---
+shellcheck
+shfmt
+hyperfine
+tokei
+uv
+jujutsu
+
+# Notes for tools not listed above:
+# - macchina: no MacPorts port (can be kept via Cargo at ~/.cargo/bin/macchina)
+# - ruff / pyright: check current MacPorts availability on Intel, or install via uv/npm

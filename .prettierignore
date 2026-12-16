@@ -1,0 +1,5 @@
+# Prettier formats Markdown only in this repo. Ruff owns Python, and JSON/YAML/TOML/shell
+# files stay as written, so ignore everything but *.md.
+*
+!*/
+!*.md
