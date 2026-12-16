@@ -7,8 +7,9 @@ on this CachyOS PC (matching the rest of that host's GitHub checkouts under
 `~/Documents/GitHub/`). `scripts/link.py` resolves its own repository path
 dynamically, so `make link` works from whichever folder you clone into.
 Repository docs and tooling stay at the root (`README.md`, `AGENTS.md`,
-`TODO.md`, `Makefile`, `scripts/`, `tests/`) while Fish files live under
-`fish/`, linking only the runtime Fish files into `~/.config/fish`.
+`TODO.md`, `Makefile`, `scripts/`, `tests/`) while managed configurations
+live in topic folders (`fish/`, `git/`, `gh/`, `alacritty/`, `iterm2/`) and
+are linked selectively into `~/.config/` and host app directories.
 
 ## What syncs
 
@@ -18,16 +19,24 @@ Repository docs and tooling stay at the root (`README.md`, `AGENTS.md`,
 - `fish/fish_plugins`: Fisher plugin manifest (linked into `~/.config/fish/`).
 - `fish/tide-colors.fish`: Quoin color overrides, restored at interactive startup (linked into `~/.config/fish/`).
 - `fish/tide-theme.fish` and `fish/tide-theme-dump.fish`: saved prompt snapshot and dump script (run from the repository, not linked into `~/.config/fish/`).
-- `scripts/link.py` and `Makefile`: idempotent symlink/shim manager (`make link`, `make unlink`, `make link-status`) plus Python lint and test targets.
+- `git/`: shared XDG Git config (`config` -> `~/.config/git/config`), OS credential defaults (`config.macos`/`config.linux` -> `~/.config/git/os.gitconfig`), unified ignore rules (`ignore` -> `~/.config/git/ignore`), and host-local template `git/local.example` (for `~/.config/git/local`).
+- `gh/`: GitHub CLI config (`config.yml` -> `~/.config/gh/config.yml`; `hosts.yml` stays local).
+- `alacritty/`: Quoin palette (`themes/quoin.toml`) and OS-scoped `alacritty.toml` (`alacritty.macos.toml`/`alacritty.linux.toml`), linked automatically only when Alacritty is installed (`mac-studio` skips it).
+- `iterm2/`: iTerm2 Dynamic Profile (`DynamicProfiles/quoin.json` -> `~/Library/Application Support/iTerm2/DynamicProfiles/quoin.json` on macOS when `iTerm.app` is installed, inheriting fonts from `Default`).
+- `scripts/link.py` and `Makefile`: idempotent, OS- and app-aware multi-topic symlink/shim manager (`make link`, `make unlink`, `make link-status`) plus Python lint and test targets.
 - `README.md`, `AGENTS.md`, `TODO.md`: repository documentation, agent instructions, and future plans at the project root (not linked into `~/.config/fish/`).
 - `.githooks/pre-commit` and `.githooks/pre-push`: fail-closed gitleaks hooks that scan staged changes on commit and outgoing commits on push (configured via `.gitleaks.toml`), backed up by `.github/workflows/gitleaks.yml` and `make scan-secrets`.
 
 Host-local state (`~/.config/fish/conf.d/99-local.fish`, `~/.config/fish/local.fish`,
-`~/.config/fish/fish_variables`, and Fisher-installed Tide files) stays in
-`~/.config/fish/` outside Git. `conf.d/99-local.fish` runs early (ideal for
-environment variables such as `HOMEBREW_CASK_OPTS`), while `local.fish` runs at
-the end of `config.fish` (for abbreviations or interactive overrides);
-`fish_variables` holds universal variables, plugin state and prompt caches.
+`~/.config/fish/fish_variables`, Fisher-installed Tide files, `~/.config/git/local`,
+`~/.config/gh/hosts.yml`, and `~/.config/fish-config-local.toml`) stays outside
+Git. `conf.d/99-local.fish` runs early (ideal for environment variables such as
+`HOMEBREW_CASK_OPTS`), while `local.fish` runs at the end of `config.fish` (for
+abbreviations or interactive overrides); `fish_variables` holds universal
+variables, plugin state and prompt caches. `~/.config/git/local` holds per-host
+Git identity, signing keys, and `safe.directory` entries, while optional
+`~/.config/fish-config-local.toml` lets a host opt in/out of optional topics via
+`enable = [...]` / `disable = [...]`.
 Pulling config does not install tools, update plugins or apply the saved theme.
 
 ## Set up a new machine
@@ -46,16 +55,25 @@ git config core.hooksPath .githooks
 make link
 ```
 
-`make link` creates individual symlinks in `~/.config/fish` (respecting
-`$FISH_CONFIG_DIR` and `$XDG_CONFIG_HOME` when set), prunes stale symlinks
-pointing into this repository, and writes a `# >>> fish-config managed >>>`
-loader shim in `~/.config/fish/config.fish`. Useful flags:
+`make link` creates individual symlinks across active topics (`fish`, `git`, `gh`,
+plus `alacritty` and `iterm2` when those apps are detected on the host), prunes
+stale symlinks pointing into this repository, and writes a
+`# >>> fish-config managed >>>` loader shim in `~/.config/fish/config.fish`. Useful flags:
 
 - `make link DRY_RUN=1`: preview changes without touching files.
-- `make link FORCE=1`: back up conflicting files into `~/.config/fish/.fish-config-backup-*` before replacing.
-- `make link FISH_CONFIG_DIR=/path/to/fish`: target a custom directory.
-- `make link-status`: check whether all managed links and the loader shim are up to date.
+- `make link FORCE=1`: back up conflicting files into `<target>/.fish-config-backup-*` before replacing.
+- `make link TOPICS=fish,git`: operate on specific topics (also overrides missing-app detection).
+- `make link SKIP_TOPICS=alacritty`: skip specific topics on this run (or persist `disable = ["alacritty"]` in `~/.config/fish-config-local.toml`).
+- `make link FISH_CONFIG_DIR=/path/to/fish`: target a custom Fish directory (Fish topic only unless `TOPICS` is also set).
+- `make link-status`: check link status for all active and skipped topics.
 - `make unlink`: remove managed symlinks and strip the managed block from `~/.config/fish/config.fish`.
+
+For Git, copy `git/local.example` to `~/.config/git/local` for your identity and
+any host-specific `safe.directory` or signing settings, then migrate away any
+legacy `~/.gitconfig` and `~/.gitignore_global` (since `~/.gitconfig` takes
+precedence over `~/.config/git/config`). On CachyOS, install `git-delta` via
+`sudo pacman -S git-delta` for syntax-highlighted diffs (`git/config` falls back
+to `less -FRX` automatically when `delta` is absent).
 
 On the Macs, install Fisher if needed and install the plugins from
 `fish/fish_plugins`:

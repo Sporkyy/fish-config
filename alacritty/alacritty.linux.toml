@@ -1,0 +1,35 @@
+# Linux Alacritty configuration (linked to ~/.config/alacritty/alacritty.toml).
+
+[general]
+import = ["~/.config/alacritty/themes/quoin.toml"]
+live_config_reload = true
+
+[env]
+TERM = "xterm-256color"
+WINIT_X11_SCALE_FACTOR = "1.0"
+
+[window]
+dimensions = { columns = 100, lines = 30 }
+dynamic_padding = true
+opacity = 0.8
+decorations = "Full"
+decorations_theme_variant = "Dark"
+title = "Alacritty (CachyOS)"
+
+[font]
+normal = { family = "MesloLGL Nerd Font" }
+size = 12.0
+
+[cursor]
+style = { shape = "Underline" }
+thickness = 0.15
+
+[mouse]
+bindings = [{ mouse = "Middle", action = "PasteSelection" }]
+
+[keyboard]
+bindings = [
+    { key = "C", mods = "Control|Shift", action = "Copy" },
+    { key = "V", mods = "Control|Shift", action = "Paste" },
+    { key = "F", mods = "Control|Shift", action = "SearchForward" },
+]

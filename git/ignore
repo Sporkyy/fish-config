@@ -1,0 +1,101 @@
+# MARK: Defaults
+# Temp/Backup (text editor) files (Carried over from the default file)
+*~
+
+# MARK: macOS
+# General
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Custom folder icon: Finder names the file `Icon` plus one carriage return.
+# The usual template rule is `Icon` followed by two literal \r, but editors
+# (VS Code included) turn a lone \r into a newline on save, leaving a bare
+# `Icon` that ignores every `icon` folder on this case-insensitive disk.
+# This bracket matches the \r without typing it, and so survives any editor.
+# Use ONE bracket, not two: the filename has only one \r. The template needs
+# two only because Git strips a trailing \r from each line as a CRLF ending;
+# nothing is stripped from a bracket, so `[[:cntrl:]][[:cntrl:]]` would
+# require a six-character name and miss the real file (tested 2026-10-06).
+# Control characters only: `[![:alnum:]]` also ignored stray files such as
+# `Icon-`, `Icon.` and `Icon_` (tested 2026-10-08)
+Icon[[:cntrl:]]
+
+# AppleDouble files: macOS writes a `._<name>` companion beside each file it
+# copies to a drive or share that cannot store Mac metadata (FAT, exFAT, SMB),
+# holding the extended attributes and resource fork the target cannot keep
+._*
+
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Directories potentially created on remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# iCloud generated files
+*.icloud
+
+# MARK: Linux
+# Temporary files which can be created if a process still has a handle open of a deleted file
+.fuse_hidden*
+
+# KDE directory preferences
+.directory
+
+# Linux trash folder which might appear on any partition or disk
+.Trash-*
+
+# .nfs files are created when an open file is removed but is still being accessed
+.nfs*
+
+# Thumbnail caches
+.thumbnails/
+
+# MARK: Node.js / NPM
+.npm
+.node_repl_history
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# MARK: Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# MARK: Stylelint
+.stylelintcache
+
+# MARK: JetBrains IDEs
+# IntelliJ, PHPStorm, PyCharm, etc.
+.idea/
+*.iml
+.idea_modules/
+
+# MARK: VS Code
+.vscode/*.log
+.history/
+
+# MARK: Claude Code
+# Claude Code adds this rule to ~/.config/git/ignore; keep it here so Git reads
+# it natively through XDG without rewriting the symlinked ignore file.
+**/.claude/settings.local.json
+
+# MARK: PHP CS Fixer
+.php-cs-fixer.cache

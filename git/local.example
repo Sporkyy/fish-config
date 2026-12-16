@@ -1,0 +1,20 @@
+# Machine-local Git configuration template.
+# Copy to ~/.config/git/local (never tracked in Git) and uncomment what this host needs.
+
+# [user]
+# 	name = Your Name
+# 	email = you@example.com
+
+# Optional directory-scoped identity override (for example, work repositories):
+# [includeIf "gitdir:~/Work/"]
+# 	path = ~/.config/git/work.local
+
+# Optional commit signing:
+# [commit]
+# 	gpgsign = true
+# [gpg]
+# 	program = /opt/homebrew/bin/gpg
+
+# Optional safe.directory entries for shared checkouts:
+# [safe]
+# 	directory = /path/to/shared/repo

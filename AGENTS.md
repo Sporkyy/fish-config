@@ -1,8 +1,9 @@
 # Project context
 
-This repository holds the user's shared Fish configuration—cloned to
-`~/GitHub/fish-config` on the 3 Macs and `~/Documents/GitHub/fish-config` on
-this CachyOS Linux PC—and links runtime files from `fish/` into `~/.config/fish`
+This repository holds the user's shared Fish and core dotfiles configuration—cloned
+to `~/GitHub/fish-config` on the Macs and `~/Documents/GitHub/fish-config` on
+this CachyOS Linux PC—and links runtime files from topic folders (`fish/`,
+`git/`, `gh/`, `alacritty/`, `iterm2/`) into `~/.config/` and host app directories
 via `make link`. It is shared between macOS (Intel and Apple Silicon) and
 CachyOS Linux. Apple Silicon Macs use Homebrew; Intel Macs such as the Mac Mini
 use MacPorts under `/opt/local`, because Homebrew has deprecated Intel macOS.
@@ -29,7 +30,11 @@ setup and host-specific details.
 - `fish/tide-theme-dump.fish`: regenerates that snapshot from this host's settings.
 - `.githooks/pre-commit`, `.githooks/pre-push`, `.githooks/_gitleaks.sh`: fail-closed gitleaks hooks for staged changes and outgoing commits.
 - `.gitleaks.toml`, `.github/workflows/gitleaks.yml`: gitleaks rule/allowlist config and CI secret-scanning workflow.
-- `scripts/link.py`: manages symlinks from `fish/` and the `~/.config/fish/config.fish` loader shim across macOS and Linux.
+- `git/`: shared XDG Git config (`config`), OS credential defaults (`config.macos`/`config.linux`), global ignore (`ignore`), and host-local template (`local.example` for `~/.config/git/local`).
+- `gh/`: shared GitHub CLI config (`config.yml`, leaving `hosts.yml` local).
+- `alacritty/`: Quoin theme (`themes/quoin.toml`) and OS-scoped configs (`alacritty.macos.toml`/`alacritty.linux.toml`), linked only where Alacritty is installed.
+- `iterm2/`: Quoin Dynamic Profile (`DynamicProfiles/quoin.json`), linked on macOS where `iTerm.app` is installed.
+- `scripts/link.py`: manages OS- and app-aware symlinks across topics and the `~/.config/fish/config.fish` loader shim across macOS and Linux.
 - `tests/`: isolated Python tests (standard library only) for the Fish setup and `scripts/link.py`.
 - `Makefile`, `ruff.toml`, `pyrightconfig.json`: symlink targets (`link`, `unlink`, `link-status`), test runner, and Python lint/format/type checks for `scripts/` and `tests/`.
 

@@ -1,0 +1,4 @@
+# macOS-specific Git defaults (linked to ~/.config/git/os.gitconfig).
+
+[credential]
+	helper = osxkeychain

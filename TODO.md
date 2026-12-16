@@ -4,14 +4,20 @@ Lightweight tracker for planned changes and future improvements.
 
 ## Planned
 
-- [ ] Plan dotfiles expansion: inventory which configs and tools to include and synchronize across macOS (Apple Silicon and Intel) and Linux (CachyOS), plus repository layout/naming and symlink strategy.
+- [x] Plan dotfiles expansion: inventory which configs and tools to include and synchronize across macOS (Apple Silicon and Intel) and Linux (CachyOS), plus repository layout/naming and symlink strategy.
   - Follow [docs/inventory/INSTRUCTIONS.md](docs/inventory/INSTRUCTIONS.md) on each account (sanitized, read-only inspection of `$HOME`):
   - [x] `mbp-home` — MacBook Pro (personal account, Apple Silicon, Homebrew) -> `docs/inventory/mbp-home.md`
   - [x] `mbp-work` — MacBook Pro (work account, Apple Silicon, Homebrew) -> `docs/inventory/mbp-work.md`
   - [x] `cachyos` — Gaming PC (personal account, CachyOS Linux, `pacman`/AUR) -> `docs/inventory/cachyos.md`
   - [x] `mac-mini` — Mac Mini (personal account, Intel macOS, MacPorts) -> `docs/inventory/mac-mini.md`
   - [x] `mac-studio` — Work Mac Studio (work account, Apple Silicon macOS, Homebrew) -> `docs/inventory/mac-studio.md`
-  - [ ] Review all five inventories and decide architecture: extend topic folders + `scripts/link.py` vs. adopt `chezmoi`
+  - [x] Review all five inventories and decide architecture: extend topic folders + `scripts/link.py` (keeping repo named `fish-config` until Phase 1 is verified across hosts)
+- [ ] Roll out Phase 1 across all five accounts:
+  - [ ] Run `make link`, copy `git/local.example` -> `~/.config/git/local` (identity/signing/`safe.directory`), and remove legacy `~/.gitconfig` and `~/.gitignore_global` once migrated
+  - [ ] Install `git-delta` on `cachyos` (`sudo pacman -S git-delta`) and `ruff`/`pyright` on `mac-mini`
+  - [ ] On `mbp-work`, add `~/.config/fish-config-local.toml` with `disable = ["alacritty"]` if Alacritty should stay personal-only there
+- [ ] Phase 2: Canonical `agents/` shared markdown rules + optional universal dotfiles (`.editorconfig`, `.inputrc`, `.hushlogin`)
+- [ ] Phase 3: Curated core CLI package lists (keeping corporate-safe core separate from unsigned/personal apps) + rename repository from `fish-config` to `dotfiles`
 - [ ] Winter Cleaning (`mac-studio`): audit and remove legacy iMac-era leftovers once dotfiles sync is in place
   - [ ] Legacy terminal configs for uninstalled/superseded apps (`~/.hyper.js`, `~/.hyper_plugins/`, 2022 `~/.config/kitty/kitty.conf`, legacy YAML `~/.config/alacritty/alacritty.yml`)
   - [ ] Legacy shell & prompt files/formulas (`~/.zshrc`, `~/.zprofile`, `~/.zprofile.codex-backup-*`, `~/.zsh-backup-*`, `~/.bashrc`, `~/.bash_profile`, `~/.profile`, `~/.mkshrc`, `~/.config/starship.toml`, unused prompt/Zsh Homebrew formulas)
@@ -25,4 +31,5 @@ Lightweight tracker for planned changes and future improvements.
 
 ## Completed
 
+- [x] Generalize `scripts/link.py` for multi-topic, OS-aware, and app-aware linking and add Phase 1 topics (`git/`, `gh/`, `alacritty/`, `iterm2/` Dynamic Profile).
 - [x] Add defense-in-depth secret scanning with gitleaks (fail-closed pre-commit and pre-push hooks, `.gitleaks.toml`, `make scan-secrets`, and GitHub Actions workflow).

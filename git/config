@@ -1,0 +1,38 @@
+# Shared XDG Git configuration (~/.config/git/config).
+# Host-local identity, signing keys, and overrides live in ~/.config/git/local.
+
+[core]
+	pager = "sh -c 'command -v delta >/dev/null 2>&1 && exec delta || exec less -FRX'"
+
+[interactive]
+	diffFilter = "sh -c 'command -v delta >/dev/null 2>&1 && exec delta --color-only || exec cat'"
+
+[delta]
+	navigate = true
+	side-by-side = true
+
+[merge]
+	conflictstyle = diff3
+
+[diff]
+	colorMoved = default
+
+[pull]
+	rebase = true
+
+[branch]
+	autosetuprebase = always
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+# OS-specific defaults linked by `make link`.
+[include]
+	path = ~/.config/git/os.gitconfig
+
+# Machine-local identity, signing, and safe.directory entries (untracked).
+[include]
+	path = ~/.config/git/local

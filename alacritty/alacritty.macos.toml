@@ -1,0 +1,15 @@
+# macOS Alacritty configuration (linked to ~/.config/alacritty/alacritty.toml).
+
+[general]
+import = ["~/.config/alacritty/themes/quoin.toml"]
+live_config_reload = true
+
+[window]
+padding = { x = 5, y = 5 }
+dynamic_padding = true
+opacity = 0.85
+blur = true
+
+[font]
+normal = { family = "MesloLGS NF", style = "Regular" }
+size = 16.0
