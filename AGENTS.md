@@ -40,8 +40,9 @@ next shell startup. Read [README.md](README.md) for setup and host-specific deta
   (`alacritty.macos.toml`/`alacritty.linux.toml`), linked only where Alacritty is installed.
 - `iterm2/`: Quoin Dynamic Profile (`DynamicProfiles/quoin.json`), linked on macOS where `iTerm.app`
   is installed.
-- `packages/`: **DRAFT** curated core package lists (`README.md`, `Brewfile.core`, `macports.txt`,
-  `cachyos.txt`) for Homebrew, MacPorts, and CachyOS.
+- `packages/`: **DRAFT** curated core package and font lists (`README.md`, `fonts.md`,
+  `Brewfile.core`, `Brewfile.fonts`, `macports.txt`, `cachyos.txt`) for Homebrew, MacPorts, and
+  CachyOS.
 - `scripts/link.py`: manages OS- and app-aware symlinks across topics and the
   `~/.config/fish/config.fish` loader shim across macOS and Linux.
 - `tests/`: isolated Python tests (standard library only) for the Fish setup and `scripts/link.py`.

@@ -17,7 +17,8 @@ across your three package managers.
    `uv`, `jj`, and modern `bash` on macOS.
 4. **Apps (corporate-safe vs. personal/unsigned):** `Brewfile.core` stays safe for managed work Macs
    (`mac-studio`, `mbp-work`). Unsigned or personal-only apps (such as `alacritty` and Desktop+)
-   stay out of corporate-safe manifests.
+   stay out of corporate-safe manifests. Required fonts live separately in [fonts.md](fonts.md) and
+   [Brewfile.fonts](Brewfile.fonts).
 
 ## Cross-Host Matrix
 
@@ -42,6 +43,24 @@ across your three package managers.
 | Modern Bash                      | `bash`                                       | `bash`                                            | _(system `bash`)_                            | `bash` abbr on macOS                      |
 | Terminal (work-safe vs personal) | `iterm2` _(cask)_                            | _(vendor iTerm2/Alacritty)_                       | `alacritty`                                  | Unsigned apps stay out of `Brewfile.core` |
 
+## Brew Path & Install Location Notes
+
+- **Fish & `scripts/link.py`:** Both `fish/conf.d/00-env.fish`, `fish/config.fish` (VS Code
+  locator), and `scripts/link.py` probe **both** `~/Applications` and `/Applications`, so setting
+  `--appdir=$HOME/Applications` on `mac-studio` works without breaking links or app detection.
+- **`HOMEBREW_CASK_OPTS` & `Brewfile.core`:** Homebrew passes `HOMEBREW_CASK_OPTS` through to
+  `brew bundle`:
+  - `mac-studio` (`--appdir=$HOME/Applications` in `99-local.fish`) installs `Brewfile.core` casks
+    into `~/Applications`.
+  - `docker-desktop` is intentionally omitted from `Brewfile.core` because it requires
+    `/Applications` even on `mac-studio`
+    (`brew install --cask --appdir=/Applications docker-desktop`).
+- **Fonts live separately ([fonts.md](fonts.md) / [Brewfile.fonts](Brewfile.fonts)):**
+  - `mbp-home` sets `--fontdir=/Library/Fonts` so fonts are shared with `mbp-work` (do not run
+    `Brewfile.fonts` from `mbp-work`).
+  - `mac-studio` installs into `~/Library/Fonts` without admin; `mac-mini` receives manual font
+    copies from `mbp-home`.
+
 ## Known Host Gaps (from Inventories)
 
 - **`cachyos`:** Missing `git-delta` (`sudo pacman -S git-delta`); confirm `git-lfs` / `eza` / `bat`
@@ -57,7 +76,8 @@ across your three package managers.
 
 ```fish
 brew bundle check --file=packages/Brewfile.core
-# To install missing items (review the file first):
+brew bundle check --file=packages/Brewfile.fonts
+# To install missing items (review both files and HOMEBREW_CASK_OPTS first):
 brew bundle install --file=packages/Brewfile.core
 ```
 

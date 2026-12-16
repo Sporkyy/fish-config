@@ -1,5 +1,13 @@
 # DRAFT: Curated core Homebrew manifest for Apple Silicon Macs (corporate-safe).
 # Unsigned or personal-only apps (e.g. alacritty, desktop-plus) are intentionally omitted.
+#
+# Cask paths follow HOMEBREW_CASK_OPTS (set in ~/.config/fish/conf.d/99-local.fish):
+# - mac-studio sets `--appdir=$HOME/Applications` (installing casks into ~/Applications).
+# - `docker-desktop` is omitted here because on mac-studio it belongs in `/Applications`
+#   via an explicit `brew install --cask --appdir=/Applications docker-desktop`.
+# - Required fonts live separately in `packages/Brewfile.fonts` so `--fontdir` and shared
+#   MacBook Pro accounts stay independent.
+#
 # Review and trim before running `brew bundle install --file=packages/Brewfile.core`.
 
 # --- Core (required) ---
@@ -40,8 +48,6 @@ brew "tokei"
 brew "uv"
 brew "jj"
 
-# --- Corporate-safe terminal, CLI cask & Tide Nerd Fonts ---
+# --- Corporate-safe terminal & CLI cask ---
 cask "iterm2"
 cask "1password-cli"
-cask "font-meslo-lg-nerd-font"
-cask "font-terminess-ttf-nerd-font"

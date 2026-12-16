@@ -41,3 +41,7 @@ alacritty
 # --- AUR packages (install separately with `paru -S --needed ...`) ---
 # fish-tide
 # 1password-cli
+
+# --- Required Nerd Fonts (see packages/fonts.md) ---
+ttf-meslo-nerd
+ttf-terminus-nerd

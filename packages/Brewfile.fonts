@@ -1,0 +1,18 @@
+# DRAFT: Required open-source Nerd Fonts for Apple Silicon Macs (Homebrew).
+# See `packages/fonts.md` for MonoLisa (licensed/manual) and per-host font locations.
+#
+# Install behavior follows HOMEBREW_CASK_OPTS (in ~/.config/fish/conf.d/99-local.fish):
+# - mbp-home sets `--fontdir=/Library/Fonts` so both accounts on the MacBook Pro share fonts.
+#   Run this Brewfile ONLY from mbp-home (do not run from mbp-work).
+# - mac-studio has no `--fontdir` override, so fonts install into `~/Library/Fonts` without admin.
+# - mac-mini (Intel) has fallen off Homebrew support; copy font files manually from mbp-home.
+
+# MesloLGL Nerd Font (iTerm2 on mac-studio, VS Code integrated terminal)
+cask "font-meslo-lg-nerd-font"
+
+# LEGACY (Powerlevel10k relic — retire once alacritty.macos.toml, iTerm2, and VS Code
+# migrate from `MesloLGS NF` to `MesloLGL Nerd Font` via `font-meslo-lg-nerd-font`).
+cask "font-meslo-for-powerlevel10k"
+
+# Terminess Nerd Font / TerminessNF (iTerm2 on mbp-work, VS Code terminal fallback)
+cask "font-terminess-ttf-nerd-font"

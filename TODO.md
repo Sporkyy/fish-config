@@ -29,18 +29,43 @@ Lightweight tracker for planned changes and future improvements.
         `mac-mini`
   - [ ] On `mbp-work`, add `~/.config/fish-config-local.toml` with `disable = ["alacritty"]` if
         Alacritty should stay personal-only there
-- [ ] Phase 2: Canonical `agents/` shared markdown rules + optional universal dotfiles
+- [ ] Phase 2: Canonical `agents/` shared markdown rules, optional macOS `zsh/` fallback (from
+      `mac-mini`'s clean prompt-free `~/.zshenv` / `~/.zshrc`), and optional universal dotfiles
       (`.editorconfig`, `.inputrc`, `.hushlogin`)
-- [ ] Phase 3: Finalize curated core CLI package lists (DRAFT started in `packages/`:
-      `Brewfile.core`, `macports.txt`, `cachyos.txt`, `README.md`, keeping corporate-safe core
-      separate from unsigned/personal apps) + rename repository from `fish-config` to `dotfiles`
-- [ ] Winter Cleaning (`mac-studio`): audit and remove legacy iMac-era leftovers once dotfiles sync
-      is in place
+- [ ] Phase 3: Finalize curated core CLI package and font lists (DRAFT started in `packages/`:
+      `Brewfile.core`, `Brewfile.fonts`, `fonts.md`, `macports.txt`, `cachyos.txt`, `README.md`,
+      keeping corporate-safe core separate from unsigned/personal apps) + rename repository from
+      `fish-config` to `dotfiles`
+- [ ] Remove legacy shell & prompt cruft across all hosts (Powerlevel10k, Starship, Oh My Posh, Zsh
+      plugins, and old Zsh/Bash/mksh files — Fish + Tide v7 is permanent):
+  - [ ] MacBook Pro (`mbp-home` + `mbp-work`, shared Homebrew): uninstall `powerlevel10k`,
+        `starship`, `zsh-autosuggestions`, `zsh-history-substring-search`, and
+        `zsh-syntax-highlighting` formulas (plus `font-meslo-for-powerlevel10k` once migrated);
+        remove `mbp-home` leftovers (`~/.zshrc`, `~/.zprofile`, `~/.zsh_plugins.sh`, `~/.fzf.zsh`,
+        `~/.bashrc`, `~/.bash_profile`, `~/.profile`, `~/.mkshrc`,
+        `~/.iterm2_shell_integration.zsh`) and `mbp-work` leftovers (`~/.zshrc` with
+        `node@16`/`starship init zsh`/`/usr/local/opt/icu4c`, `~/.zprofile`, `~/.bash_profile`,
+        `~/.profile`)
+  - [ ] Mac Studio (`mac-studio`): uninstall `powerlevel10k`, `starship`, `oh-my-posh`, `xonsh`,
+        `zsh-autosuggestions`, and `zsh-syntax-highlighting` formulas; remove
+        `~/.config/starship.toml`, `~/.zshrc`, `~/.zprofile`, `~/.zprofile.codex-backup-*`,
+        `~/.zsh-backup-*`, `~/.zcompdump`, `~/.zcompcache/`, `~/.bashrc`, `~/.bash_profile`,
+        `~/.profile`, and `~/.mkshrc`
+  - [ ] Mac Mini (`mac-mini`): remove `~/.p10k.zsh` (95 KB), `~/.zlogin`, 1-byte `~/.bash_profile`,
+        and legacy `~/.hyper.js`; **preserve** its clean prompt-free `~/.zshenv` + `~/.zshrc` as the
+        fallback baseline for all Macs, and ensure iTerm2 uses login shell `fish` (via `Quoin`
+        Dynamic Profile) instead of `/bin/zsh`
+  - [ ] CachyOS (`cachyos`): confirm whether `cachyos-zsh-config` is still wanted (no
+        Powerlevel10k/Starship cruft present)
+  - [ ] Retire `MesloLGS NF` / `font-meslo-for-powerlevel10k`: switch
+        `alacritty/alacritty.macos.toml`, iTerm2, and VS Code log font to `MesloLGL Nerd Font`
+        (`font-meslo-lg-nerd-font`), then remove `font-meslo-for-powerlevel10k` from
+        `packages/Brewfile.fonts` and `packages/fonts.md`
+- [ ] Winter Cleaning (`mac-studio`): audit and remove remaining legacy iMac-era leftovers once
+      dotfiles sync is in place
   - [ ] Legacy terminal configs for uninstalled/superseded apps (`~/.hyper.js`, `~/.hyper_plugins/`,
         2022 `~/.config/kitty/kitty.conf`, legacy YAML `~/.config/alacritty/alacritty.yml`)
-  - [ ] Legacy shell & prompt files/formulas (`~/.zshrc`, `~/.zprofile`,
-        `~/.zprofile.codex-backup-*`, `~/.zsh-backup-*`, `~/.bashrc`, `~/.bash_profile`,
-        `~/.profile`, `~/.mkshrc`, `~/.config/starship.toml`, unused prompt/Zsh Homebrew formulas)
+  - [ ] Legacy shell & prompt cruft: see cross-host shell/prompt cleanup item above
   - [ ] Stale Git/VCS cruft (Sourcetree `difftool`/`mergetool` blocks in `~/.gitconfig`, obsolete
         `~/.config/git/ignore`, `~/.gitflow_export`, `~/.hgignore_global`)
   - [ ] Old dev/app leftovers (`~/.asdfrc`, `~/.tool-versions`, `~/.gemrc`, `~/.yarnrc`,
