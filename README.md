@@ -1,16 +1,19 @@
 # fish config
 
-Shared fish configuration for my MacBook Pro, Intel Mac Mini and CachyOS
-gaming PC. The repository lives in a standalone project folder (for example
-`~/GitHub/fish-config` on macOS, or `~/GitHub/fish-config` / `~/src/fish-config`
-on Linux) with repository docs and tooling at the root (`README.md`,
-`AGENTS.md`, `TODO.md`, `Makefile`, `scripts/`, `tests/`) and Fish files
-isolated under `fish/`, linking only the runtime Fish files into `~/.config/fish`.
+Shared fish configuration for my 3 Macs (MacBook Pro, Intel Mac Mini, and a
+third Mac) and 1 CachyOS gaming PC. The repository lives in a standalone project
+folder—`~/GitHub/fish-config` on the Macs, and `~/Documents/GitHub/fish-config`
+on this CachyOS PC (matching the rest of that host's GitHub checkouts under
+`~/Documents/GitHub/`). `scripts/link.py` resolves its own repository path
+dynamically, so `make link` works from whichever folder you clone into.
+Repository docs and tooling stay at the root (`README.md`, `AGENTS.md`,
+`TODO.md`, `Makefile`, `scripts/`, `tests/`) while Fish files live under
+`fish/`, linking only the runtime Fish files into `~/.config/fish`.
 
 ## What syncs
 
 - `fish/config.fish`: interactive abbreviations, `fish_greeting` banner, `bat` `MANPAGER`, prompt and terminal integrations (sourced from a host-local loader shim at `~/.config/fish/config.fish`).
-- `fish/conf.d/*.fish`: `00-env.fish`, `10-login.fish`, `20-cachyos.fish`, `_pure_init.fish`, and `pure.fish` (linked individually into `~/.config/fish/conf.d/`).
+- `fish/conf.d/*.fish`: `00-env.fish`, `10-login.fish`, `20-cachyos.fish`, `_pure_init.fish`, `pure.fish`, and `uv.env.fish` (linked individually into `~/.config/fish/conf.d/`).
 - `fish/functions/*.fish`: shared helpers, including `brewup`, `fish_title`, `php-cs-fixer`, and `sudo` (linked individually into `~/.config/fish/functions/`).
 - `fish/fish_plugins`: Fisher plugin manifest (linked into `~/.config/fish/`).
 - `fish/tide-colors.fish`: Quoin color overrides, restored at interactive startup (linked into `~/.config/fish/`).
@@ -31,12 +34,14 @@ Pulling config does not install tools, update plugins or apply the saved theme.
 
 Back up any existing `~/.config/fish` first. Install fish using the machine's
 package manager (on a Mac, see [which one](#package-manager)), then clone this
-repository to `~/GitHub/fish-config` (or another directory of your choice). On
-CachyOS, also install the `fish-tide` package through pacman; it provides Tide
-system-wide. From fish on every host:
+repository to `~/GitHub/fish-config` on macOS or
+`~/Documents/GitHub/fish-config` on CachyOS (the examples below use
+`~/GitHub/fish-config`; substitute `~/Documents/GitHub/fish-config` on CachyOS).
+On CachyOS, also install the `fish-tide` package through pacman; it provides
+Tide system-wide. From fish on every host:
 
 ```fish
-cd ~/GitHub/fish-config
+cd ~/GitHub/fish-config   # or ~/Documents/GitHub/fish-config on CachyOS
 git config core.hooksPath .githooks
 make link
 ```
@@ -99,7 +104,8 @@ the repository. The OS icon is detected on the destination host.
 If a host currently has this repository cloned directly in `~/.config/fish`:
 
 ```fish
-# 1. Clone the repository into its standalone folder (or move ~/.config/fish/.git).
+# 1. Clone the repository into its standalone folder:
+#    ~/GitHub/fish-config on macOS, or ~/Documents/GitHub/fish-config on CachyOS.
 mkdir -p ~/GitHub
 git clone (git -C ~/.config/fish remote get-url origin) ~/GitHub/fish-config
 cd ~/GitHub/fish-config
@@ -143,6 +149,27 @@ configuration. Shell startup needs no Quoin checkout or network access.
 The `git-reset-*` helpers deliberately discard changes. In particular,
 `git-reset-scorched` also deletes ignored local settings, universal variables
 and installed plugins. It is not a sync command.
+
+### Standalone `uv` hook (`fish/conf.d/uv.env.fish`)
+
+Astral's standalone `uv` installer (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
+writes `~/.local/bin/env.fish` and drops a `~/.config/fish/conf.d/uv.env.fish`
+snippet that sources it. Because `fish/conf.d/00-env.fish` already adds
+`~/.local/bin` to `PATH` in every shell, `uv.env.fish` looks redundant today—especially
+when `uv` is installed via Homebrew, MacPorts, or `pacman` (none of which create
+`~/.local/bin/env.fish`).
+
+We keep `fish/conf.d/uv.env.fish` tracked and linked anyway for three reasons:
+
+1. **Future-proofing:** If a future standalone `uv` update puts additional
+   environment variables into `~/.local/bin/env.fish`, sourcing it picks them up
+   without manual edits.
+2. **Keeping `~/.config/fish/conf.d/` clean:** Tracking and symlinking this
+   filename prevents a standalone `uv` install or self-update from writing an
+   unmanaged file into `~/.config/fish/conf.d/`.
+3. **Zero-cost no-op when unused:** It checks `test -r "$HOME/.local/bin/env.fish"`
+   first, and sorts alphabetically after `00-env.fish`, so it does nothing on
+   hosts without standalone `uv`.
 
 ## macOS
 
@@ -211,54 +238,109 @@ the repository.
 
 ## CachyOS
 
-Follow the new-machine steps after installing fish, the `fish-tide` package
-and the desired tools. Skip the Mac-only Fisher commands in those steps.
-Check the installed login shell rather than assuming fish is already active.
-Homebrew is optional; the config also recognizes Linuxbrew's standard prefix.
-macOS architecture settings, Docker Desktop paths and cask preferences are
-not enabled by the shared config on Linux.
+This configuration runs on **3 Macs and only 1 Linux PC (CachyOS)**, so the
+Linux-specific machinery is easy to forget when working mostly on macOS. This
+section documents everything that makes CachyOS behave differently from the Macs.
 
-VS Code integration checks common `/usr/share` and `/usr/lib` locations,
-then asks `code` for its integration path if available.
+### Quick macOS vs. CachyOS differences
 
-The original device config only sourced the packaged CachyOS preset.
-`20-cachyos.fish` selectively incorporates it when that package is present:
-long-command notifications (10 seconds, low urgency), optional `~/.fish_profile`
-and depot_tools path, and package/system shortcuts. The `bat` `MANPAGER` setup
-is shared across all hosts in `config.fish`.
-`~/.local/bin` and `~/.cargo/bin` are already handled by `00-env.fish`.
-Fastfetch is the `fish_greeting` banner when macchina is unavailable; it prints
-once per top-level terminal session (including non-login Linux desktop terminals),
-and VS Code, `reload`, nested subshells, and coding-agent sessions skip it.
+| Area | Macs (Apple Silicon & Intel) | CachyOS PC |
+| --- | --- | --- |
+| **Repo checkout path** | `~/GitHub/fish-config` | `~/Documents/GitHub/fish-config` |
+| **Tide install & updates** | `fisher update` via `fish/fish_plugins` | `pacman` package `fish-tide` under `/etc/fish` (skip `fisher update`) |
+| **Vendor Pure prompt** | Not installed (`_pure_init.fish`, `pure.fish`, `fish_title.fish` are harmless no-ops) | Installed by `cachyos-fish-config` dependency; masked by `fish/conf.d/{_pure_init,pure}.fish` & `fish/functions/fish_title.fish` |
+| **Default GUI terminal mode** | Login shell (`status is-login` true) | Non-login shell in Alacritty/desktop terminals (`status is-login` false) |
+| **Greeting banner** | `macchina` via `fish_greeting` (once per window) | `macchina` if installed, else `fastfetch` via `fish_greeting` (once per window) |
+| **OS preset & shortcuts** | Homebrew / MacPorts (`brewup`, `portup`), BSD `ls`, `open .`, `flushdns` | `fish/conf.d/20-cachyos.fish` (`done.fish`, `pacman`/`expac` abbrs), GNU `ls`, `xdg-open .`, no `flushdns` |
+| **Docker & `sudo`** | Docker Desktop (`~/.docker/bin`), `PrivilegesCLI` in `sudo.fish` | System `docker` from `pacman` (no `~/.docker/bin`), plain `command sudo` |
+| **`uv` hook (`uv.env.fish`)** | Sources `~/.local/bin/env.fish` if standalone `uv` was used; no-op with Homebrew/MacPorts | No-op when `uv` comes from `pacman` or is absent; sources `~/.local/bin/env.fish` if standalone `uv` is installed |
 
-Shared abbreviations take precedence over the preset's competing aliases.
-The preset's literal `!`/`$` key bindings, timestamped history wrapper,
-`copy`/`backup` helpers, `apt` aliases and pacman lock-deletion shortcut are
-not imported. `cleanup` checks for orphaned packages before invoking pacman.
-The original `fish-ONDEVICE` directory remains the backup.
+### Setup, repo path, and non-login Linux terminals
 
-CachyOS supplies Pure and Fisher system-wide on this PC. Tide is installed
-system-wide under `/etc/fish`, and the saved shared theme has been applied
-to this user's universal variables. Empty `conf.d/_pure_init.fish` and
-`conf.d/pure.fish` files mask Pure's vendor `conf.d` hooks so Pure does not
-initialize globals or attach prompt event handlers alongside Tide, and
-`functions/fish_title.fish` restores Fish's built-in window title function.
-The `fish-tide` package builds the same `plttn/tide` v7 fork that the Macs
-install through `fish_plugins`, so update it with pacman. Skip `fisher update`
-on this PC: Fisher would install a second copy in `~/.config/fish` that
-shadows the package, and Tide's install handler would reset the prompt to its
-defaults until `tide-theme.fish` is sourced again.
-The `fish-tide` 7.2 upgrade renamed the `git`/`jj` prompt items to `vcs`, but
-its package install script does not run Fisher's update migration. The shared
-config emits Tide's update event once whenever `tide --version` changes,
-tracked in the universal `_tide_config_version`; this works on both Tide v6
-and v7. The saved theme keeps the v6 `git` name, includes the
-v7 `tide_jj_*` colors, and migrates itself when sourced on v7; the dump script
-writes `vcs` back as `git`. Open a new terminal or run `exec fish` after an
-upgrade or after applying the theme to reload the prompt in each open shell.
-The existing Pure universal settings are identical in the two directories;
-the original notification preferences are restored locally. Its universal
-`fish_user_paths` entry is redundant with the shared portable PATH setup.
+- **Clone path:** Clone into `~/Documents/GitHub/fish-config` (where this PC's
+  other GitHub repositories live) and run `make link`. `scripts/link.py`
+  resolves its own repository path dynamically, so `~/.config/fish/config.fish`
+  gets the `~/Documents/GitHub/fish-config/fish/config.fish` source path
+  automatically.
+- **Setup steps:** Follow the new-machine steps after installing `fish`, the
+  `fish-tide` package, and desired tools. Skip the Mac-only `fisher` commands.
+  Check the installed login shell rather than assuming `fish` is already active.
+- **Non-login desktop shells:** Unlike macOS terminal apps, Linux GUI terminals
+  such as Alacritty spawn **non-login** interactive shells by default. That is
+  why `fish/conf.d/00-env.fish` builds `PATH` for every shell (including
+  optional Linuxbrew at `/home/linuxbrew/.linuxbrew`) rather than relying on
+  `10-login.fish`, and why `fish_greeting` tracks `__fish_banner_shown` instead
+  of gating the banner on `status is-login`. VS Code, `reload`, `exec fish`,
+  nested subshells, and coding-agent sessions still skip the banner.
+- **Inactive macOS features:** `ARCHFLAGS`, MacPorts `/opt/local`, Docker
+  Desktop `~/.docker/bin` and completions, `HOMEBREW_CASK_OPTS`, and
+  `PrivilegesCLI` in `fish/functions/sudo.fish` are all skipped on Linux. VS Code
+  shell integration checks `/usr/share/code*` and `/usr/lib/code*`, then falls
+  back to `code --locate-shell-integration-path fish`.
+
+### Why Pure masks and `fish_title.fish` exist
+
+CachyOS's `cachyos-fish-config` package hard-depends on `fish-pure-prompt`,
+which installs files under `/usr/share/fish/vendor_conf.d/` (`_pure_init.fish`,
+`pure.fish`) and `/usr/share/fish/vendor_functions.d/` (`fish_title.fish`,
+`_pure_prompt_new_line.fish`, etc.). Even when Tide provides `fish_prompt`,
+those vendor files would still run on every shell unless masked:
+
+- Without `fish/conf.d/_pure_init.fish` and `fish/conf.d/pure.fish`, Pure
+  initializes ~70 `pure_*` globals, exports `VIRTUAL_ENV_DISABLE_PROMPT=1` in
+  non-interactive shells, and attaches `_pure_prompt_new_line --on-event fish_prompt`
+  (emitting `\r\033[K` before every prompt, including coding-agent sessions).
+- Fish lets user `conf.d` files override `vendor_conf.d` files of the same
+  basename, so those two comment-only mask files silence Pure completely on
+  CachyOS while doing nothing on macOS.
+- Tide does not define `fish_title`, so `/usr/share/fish/vendor_functions.d/fish_title.fish`
+  would still be picked up and fail in `prompt_pwd` once `$pure_shorten_window_title_current_directory_length`
+  is unset. `fish/functions/fish_title.fish` restores Fish's built-in `fish_title`
+  from embedded/data files.
+
+### System-wide Tide (`fish-tide`) and `fisher`
+
+CachyOS supplies `pure` and `fisher` system-wide, and `fish-tide` installs Tide
+v7 (`plttn/tide`) system-wide under `/etc/fish` rather than in `~/.config/fish`.
+Update Tide through `pacman` on this PC and **skip `fisher update` here**:
+Fisher would install a second Tide copy in `~/.config/fish` that shadows
+`/etc/fish`, and Tide's install handler would reset the prompt to its defaults
+until `fish/tide-theme.fish` is sourced again.
+
+Package upgrades also skip Fisher's update migration event (`fish-tide` 7.2
+renamed the `git`/`jj` items to `vcs`). `fish/config.fish` works around this by
+emitting `_tide_init_update` once whenever `tide --version` differs from the
+universal `_tide_config_version` variable (compatible with both Tide v6 and v7).
+The saved theme keeps the v6 `git` name, includes `tide_jj_*` colors, and
+migrates itself when sourced on v7; `fish/tide-theme-dump.fish` writes `vcs`
+back as `git`. Open a new terminal or run `exec fish` after an upgrade or
+applying the theme to reload the prompt in each open shell.
+
+### Selective CachyOS preset (`fish/conf.d/20-cachyos.fish`)
+
+The original device config only sourced `/usr/share/cachyos-fish-config/cachyos-config.fish`.
+`fish/conf.d/20-cachyos.fish` is guarded on Linux and the presence of that
+package, selectively importing only the useful parts:
+
+- **Included:** long-command notifications via `/usr/share/cachyos-fish-config/conf.d/done.fish`
+  (10 seconds, low urgency; sourced inside `status is-interactive` because
+  upstream `done.fish` runs `exit` in non-interactive shells), optional
+  `~/.fish_profile`, optional `~/Applications/depot_tools`, and Arch/CachyOS
+  abbreviations (`update`, `mirror`, `grubup`, `hw`, `big`, `gitpkg`,
+  orphan-guarded `cleanup`, `jctl`, `rip`, `psmem`, `psmem10`, `tarnow`, and
+  `untar` backed by `fish/functions/_cachyos_untar.fish` which uses `bsdtar`
+  when extracting from stdin `-`).
+- **Moved to shared config:** `bat` `MANPAGER` (`col -bx | bat -l man -p`) now
+  lives in `fish/config.fish` for both macOS and Linux; `~/.local/bin` and
+  `~/.cargo/bin` are handled by `fish/conf.d/00-env.fish`.
+- **Deliberately excluded:** competing `eza`/navigation aliases (which would
+  conflict with shared abbreviations), literal `!`/`$` key bindings, timestamped
+  `history` wrapper, `copy`/`backup` helpers, `apt` aliases, and `fixpacman`
+  (`rm /var/lib/pacman/db.lck`).
+- **Migration notes:** The original `fish-ONDEVICE` directory remains the
+  backup, the Pure universal settings matched, notification preferences are
+  restored via `20-cachyos.fish`, and the old universal `fish_user_paths` entry
+  is redundant with `00-env.fish`.
 
 ## Validation
 

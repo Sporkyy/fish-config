@@ -1,12 +1,13 @@
 # Project context
 
-This repository holds the user's shared Fish configuration (typically cloned to
-`~/GitHub/fish-config` on macOS or a project directory on Linux) and links
-runtime files from `fish/` into `~/.config/fish` via `make link`. It is shared between
-macOS (Intel and Apple Silicon) and CachyOS Linux. Apple Silicon Macs use
-Homebrew; Intel Macs such as the Mac Mini use MacPorts under `/opt/local`,
-because Homebrew has deprecated Intel macOS. Changes can affect the next
-shell startup. Read [README.md](README.md) for setup and host-specific details.
+This repository holds the user's shared Fish configuration—cloned to
+`~/GitHub/fish-config` on the 3 Macs and `~/Documents/GitHub/fish-config` on
+this CachyOS Linux PC—and links runtime files from `fish/` into `~/.config/fish`
+via `make link`. It is shared between macOS (Intel and Apple Silicon) and
+CachyOS Linux. Apple Silicon Macs use Homebrew; Intel Macs such as the Mac Mini
+use MacPorts under `/opt/local`, because Homebrew has deprecated Intel macOS.
+Changes can affect the next shell startup. Read [README.md](README.md) for
+setup and host-specific details.
 
 ## File map
 
@@ -18,8 +19,9 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
   and portable tool paths for all shells.
 - `fish/conf.d/10-login.fish`: login-only Homebrew `shellenv` and permissions.
 - `fish/conf.d/20-cachyos.fish`: selected CachyOS integrations and shortcuts.
-- `fish/conf.d/_pure_init.fish` and `fish/conf.d/pure.fish`: empty masks disabling vendor Pure hooks.
-- `fish/functions/`: autoloaded Fish helpers, one function per matching filename.
+- `fish/conf.d/_pure_init.fish` and `fish/conf.d/pure.fish`: empty masks disabling vendor Pure hooks on CachyOS.
+- `fish/conf.d/uv.env.fish`: optional uv standalone-installer hook (`~/.local/bin/env.fish`).
+- `fish/functions/`: autoloaded Fish helpers, one function per matching filename (including `fish_title.fish` to override vendor Pure's title helper on CachyOS).
 - `fish/fish_plugins`: Fisher plugin manifest; currently Fisher and the
   `plttn/tide` v7 fork.
 - `fish/tide-theme.fish`: shared snapshot of durable Tide settings.
@@ -49,6 +51,20 @@ shell startup. Read [README.md](README.md) for setup and host-specific details.
   than vendoring or editing installed plugins or files under `/etc/fish`.
 - Preserve existing uncommitted work and keep fixes scoped to the request.
   The `git-reset-*` helpers discard work; do not use them for routine sync.
+
+## CachyOS specifics (1 Linux host vs. 3 Macs)
+
+- Repo checkout lives at `~/Documents/GitHub/fish-config` on this CachyOS PC
+  (`scripts/link.py` detects its path dynamically).
+- `cachyos-fish-config` depends on `fish-pure-prompt` under `/usr/share/fish/vendor_*`.
+  Preserve `fish/conf.d/_pure_init.fish`, `fish/conf.d/pure.fish`, and
+  `fish/functions/fish_title.fish` so Pure never injects globals, prompt hooks,
+  or broken titles alongside Tide.
+- Linux GUI terminals (like Alacritty) start non-login shells by default, so
+  env setup belongs in `fish/conf.d/00-env.fish` and the one-time banner lives
+  in `fish_greeting` (guarded by `__fish_banner_shown`), not `status is-login`.
+- `done.fish` in `fish/conf.d/20-cachyos.fish` must stay inside `status is-interactive`
+  because upstream `done.fish` calls `exit` in non-interactive shells.
 
 ## Tide compatibility
 

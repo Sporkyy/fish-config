@@ -37,6 +37,7 @@ class FishConfigTest(unittest.TestCase):
             "20-cachyos.fish",
             "_pure_init.fish",
             "pure.fish",
+            "uv.env.fish",
         ):
             shutil.copy(FISH_DIR / "conf.d" / name, self.config / "conf.d" / name)
         (self.config / "functions").mkdir()
@@ -905,6 +906,25 @@ class FishConfigTest(unittest.TestCase):
             self.assertTrue(
                 calls[1].startswith("sudo:"), f"{call} did not invoke sudo: {calls}"
             )
+
+    def test_uv_env_sources_local_bin_env_when_present(self):
+        res_absent = self.run_fish('set -q UV_TEST_HOOK_LOADED; echo "loaded=$status"')
+        self.assertEqual(
+            res_absent.returncode, 0, res_absent.stdout + res_absent.stderr
+        )
+        self.assertEqual(res_absent.stdout.splitlines(), ["loaded=1"])
+
+        local_bin = self.home / ".local" / "bin"
+        local_bin.mkdir(parents=True)
+        (local_bin / "env.fish").write_text("set -gx UV_TEST_HOOK_LOADED 1\n")
+
+        res_present = self.run_fish(
+            'set -q UV_TEST_HOOK_LOADED; echo "loaded=$status:$UV_TEST_HOOK_LOADED"'
+        )
+        self.assertEqual(
+            res_present.returncode, 0, res_present.stdout + res_present.stderr
+        )
+        self.assertEqual(res_present.stdout.splitlines(), ["loaded=0:1"])
 
 
 if __name__ == "__main__":

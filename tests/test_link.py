@@ -54,6 +54,7 @@ class LinkManagerTest(unittest.TestCase):
             "20-cachyos.fish",
             "_pure_init.fish",
             "pure.fish",
+            "uv.env.fish",
         ):
             shutil.copy(src_fish / "conf.d" / name, dest_fish / "conf.d" / name)
         if (src_fish / "conf.d" / "99-local.fish.example").exists():
@@ -115,6 +116,7 @@ class LinkManagerTest(unittest.TestCase):
 
         for rel in (
             Path("conf.d/00-env.fish"),
+            Path("conf.d/uv.env.fish"),
             Path("functions/mkcd.fish"),
             Path("tide-colors.fish"),
             Path("fish_plugins"),
@@ -243,9 +245,9 @@ class LinkManagerTest(unittest.TestCase):
 
     def test_prunes_stale_repo_symlinks_only(self):
         (self.target / "conf.d").mkdir(parents=True)
-        stale_repo_link = self.target / "conf.d" / "uv.env.fish"
+        stale_repo_link = self.target / "conf.d" / "removed-old.fish"
         stale_repo_link.symlink_to(
-            (self.repo / "fish" / "conf.d" / "uv.env.fish").resolve()
+            (self.repo / "fish" / "conf.d" / "removed-old.fish").resolve()
         )
 
         # Pre-reorg symlink pointing to repo root should update seamlessly without --force.
