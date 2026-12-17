@@ -15,10 +15,10 @@ across your three package managers.
    `git-lfs`), and `gh`.
 3. **Repo dev & optional CLI:** Linters/type-checkers (`ruff`, `pyright`, `shellcheck`, `shfmt`),
    `uv`, `jj`, and modern `bash` on macOS.
-4. **Apps (corporate-safe vs. personal/unsigned):** `Brewfile.core` stays safe for managed work Macs
-   (`mac-studio`, `mbp-work`). Unsigned or personal-only apps (such as `alacritty` and Desktop+)
-   stay out of corporate-safe manifests. Required fonts live separately in [fonts.md](fonts.md) and
-   [Brewfile.fonts](Brewfile.fonts).
+4. **Apps (corporate-safe vs. personal/unsigned):** `Brewfile.core` stays safe for IT-managed work
+   Macs (`mac-studio`). Unsigned or personal-only apps (such as `alacritty` and Desktop+) stay out
+   of corporate-safe manifests (`mbp-work` is self-managed and uses Alacritty). Required fonts live
+   separately in [fonts.md](fonts.md) and [Brewfile.fonts](Brewfile.fonts).
 
 ## Cross-Host Matrix
 

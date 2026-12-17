@@ -27,8 +27,6 @@ Lightweight tracker for planned changes and future improvements.
         `~/.gitignore_global` once migrated
   - [ ] Install `git-delta` on `cachyos` (`sudo pacman -S git-delta`) and `ruff`/`pyright` on
         `mac-mini`
-  - [ ] On `mbp-work`, add `~/.config/fish-config-local.toml` with `disable = ["alacritty"]` if
-        Alacritty should stay personal-only there
 - [ ] Phase 2: Canonical `agents/` shared markdown rules, optional macOS `zsh/` fallback (from
       `mac-mini`'s clean prompt-free `~/.zshenv` / `~/.zshrc`), and optional universal dotfiles
       (`.editorconfig`, `.inputrc`, `.hushlogin`)
