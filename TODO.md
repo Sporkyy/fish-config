@@ -36,14 +36,14 @@ Lightweight tracker for planned changes and future improvements.
       `fish-config` to `dotfiles`
 - [ ] Remove legacy shell & prompt cruft across all hosts (Powerlevel10k, Starship, Oh My Posh, Zsh
       plugins, and old Zsh/Bash/mksh files — Fish + Tide v7 is permanent):
-  - [ ] MacBook Pro (`mbp-home` + `mbp-work`, shared Homebrew): uninstall `powerlevel10k`,
-        `starship`, `zsh-autosuggestions`, `zsh-history-substring-search`, and
-        `zsh-syntax-highlighting` formulas (plus `font-meslo-for-powerlevel10k` once migrated);
-        remove `mbp-home` leftovers (`~/.zshrc`, `~/.zprofile`, `~/.zsh_plugins.sh`, `~/.fzf.zsh`,
-        `~/.bashrc`, `~/.bash_profile`, `~/.profile`, `~/.mkshrc`,
-        `~/.iterm2_shell_integration.zsh`) and `mbp-work` leftovers (`~/.zshrc` with
-        `node@16`/`starship init zsh`/`/usr/local/opt/icu4c`, `~/.zprofile`, `~/.bash_profile`,
-        `~/.profile`)
+  - [ ] MacBook Pro (`mbp-home` + `mbp-work`, shared Homebrew):
+    - [x] `mbp-work`: remove `~/.zshrc`, `~/.zprofile`, `~/.bash_profile`, and `~/.profile` (plus
+          `~/.hyper.js` and `~/.hyper_plugins/`)
+    - [ ] `mbp-home`: uninstall `powerlevel10k`, `starship`, `zsh-autosuggestions`,
+          `zsh-history-substring-search`, and `zsh-syntax-highlighting` formulas (plus
+          `font-meslo-for-powerlevel10k` once migrated); remove `~/.zshrc`, `~/.zprofile`,
+          `~/.zsh_plugins.sh`, `~/.fzf.zsh`, `~/.bashrc`, `~/.bash_profile`, `~/.profile`,
+          `~/.mkshrc`, and `~/.iterm2_shell_integration.zsh`
   - [ ] Mac Studio (`mac-studio`): uninstall `powerlevel10k`, `starship`, `oh-my-posh`, `xonsh`,
         `zsh-autosuggestions`, and `zsh-syntax-highlighting` formulas; remove
         `~/.config/starship.toml`, `~/.zshrc`, `~/.zprofile`, `~/.zprofile.codex-backup-*`,
