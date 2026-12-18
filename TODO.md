@@ -22,28 +22,36 @@ Lightweight tracker for planned changes and future improvements.
   - [x] Review all five inventories and decide architecture: extend topic folders +
         `scripts/link.py` (keeping repo named `fish-config` until Phase 1 is verified across hosts)
 - [ ] Roll out Phase 1 across all five accounts:
-  - [ ] Run `make link`, copy `git/local.example` -> `~/.config/git/local`
-        (identity/signing/`safe.directory`), and remove legacy `~/.gitconfig` and
-        `~/.gitignore_global` once migrated
+  - [x] `mbp-home`: linked all topics (`make link FORCE=1`), migrated `~/.config/git/local`, and
+        removed `~/.gitconfig` and `~/.gitignore_global`
+  - [x] `mbp-work`: Phase 1 migrated (run `git pull` + `make preflight` to pick up `home/.hushlogin`
+        and updated `alacritty/alacritty.macos.toml`)
+  - [ ] Remaining hosts (`cachyos`, `mac-mini`, `mac-studio`): run `make preflight` / `make link`,
+        copy `git/local.example` -> `~/.config/git/local` (identity/signing/`safe.directory`), and
+        remove legacy `~/.gitconfig` and `~/.gitignore_global` once migrated
   - [ ] Install `git-delta` on `cachyos` (`sudo pacman -S git-delta`) and `ruff`/`pyright` on
         `mac-mini`
 - [ ] Phase 2: Canonical `agents/` shared markdown rules, optional macOS `zsh/` fallback (from
-      `mac-mini`'s clean prompt-free `~/.zshenv` / `~/.zshrc`), and optional universal dotfiles
-      (`.editorconfig`, `.inputrc`, `.hushlogin`)
+      `mac-mini`'s clean prompt-free `~/.zshenv` / `~/.zshrc`), and remaining universal dotfiles
+      (`.editorconfig`, `.inputrc`; `.hushlogin` is already synced via `home/`)
 - [ ] Phase 3: Finalize curated core CLI package and font lists (DRAFT started in `packages/`:
       `Brewfile.core`, `Brewfile.fonts`, `fonts.md`, `macports.txt`, `cachyos.txt`, `README.md`,
       keeping corporate-safe core separate from unsigned/personal apps) + rename repository from
       `fish-config` to `dotfiles`
 - [ ] Remove legacy shell & prompt cruft across all hosts (Powerlevel10k, Starship, Oh My Posh, Zsh
-      plugins, and old Zsh/Bash/mksh files — Fish + Tide v7 is permanent):
-  - [ ] MacBook Pro (`mbp-home` + `mbp-work`, shared Homebrew):
+      plugins, and old Zsh/Bash/mksh files — Fish + Tide v7 is permanent; **keep** old shell
+      histories such as `~/.zsh_history` and `~/.bash_history` unless that shell is no longer
+      installed):
+  - [x] MacBook Pro (`mbp-home` + `mbp-work`, shared Homebrew):
     - [x] `mbp-work`: remove `~/.zshrc`, `~/.zprofile`, `~/.bash_profile`, and `~/.profile` (plus
           `~/.hyper.js` and `~/.hyper_plugins/`)
-    - [ ] `mbp-home`: uninstall `powerlevel10k`, `starship`, `zsh-autosuggestions`,
-          `zsh-history-substring-search`, and `zsh-syntax-highlighting` formulas (plus
-          `font-meslo-for-powerlevel10k` once migrated); remove `~/.zshrc`, `~/.zprofile`,
-          `~/.zsh_plugins.sh`, `~/.fzf.zsh`, `~/.bashrc`, `~/.bash_profile`, `~/.profile`,
-          `~/.mkshrc`, and `~/.iterm2_shell_integration.zsh`
+    - [x] `mbp-home`: remove `~/.zshrc`, `~/.zprofile`, `~/.zsh_plugins.sh`, `~/.fzf.zsh`,
+          `~/.bashrc`, `~/.bash_profile`, `~/.profile`, `~/.mkshrc`,
+          `~/.iterm2_shell_integration.zsh`, `~/.zsh-pre-stock-backup/`, `~/.zcompdump*`,
+          `~/.zsh_sessions/`, and `~/.hyper.js`
+    - [x] Shared Homebrew: uninstall `powerlevel10k`, `starship`, `zsh-autosuggestions`,
+          `zsh-history-substring-search`, `zsh-syntax-highlighting`, and
+          `font-meslo-for-powerlevel10k`
   - [ ] Mac Studio (`mac-studio`): uninstall `powerlevel10k`, `starship`, `oh-my-posh`, `xonsh`,
         `zsh-autosuggestions`, and `zsh-syntax-highlighting` formulas; remove
         `~/.config/starship.toml`, `~/.zshrc`, `~/.zprofile`, `~/.zprofile.codex-backup-*`,
@@ -55,10 +63,10 @@ Lightweight tracker for planned changes and future improvements.
         Dynamic Profile) instead of `/bin/zsh`
   - [ ] CachyOS (`cachyos`): confirm whether `cachyos-zsh-config` is still wanted (no
         Powerlevel10k/Starship cruft present)
-  - [ ] Retire `MesloLGS NF` / `font-meslo-for-powerlevel10k`: switch
-        `alacritty/alacritty.macos.toml`, iTerm2, and VS Code log font to `MesloLGL Nerd Font`
-        (`font-meslo-lg-nerd-font`), then remove `font-meslo-for-powerlevel10k` from
-        `packages/Brewfile.fonts` and `packages/fonts.md`
+  - [ ] Retire `MesloLGS NF` / `font-meslo-for-powerlevel10k`: `alacritty/alacritty.macos.toml`,
+        `mbp-home`, VS Code log font, `packages/Brewfile.fonts`, and `packages/fonts.md` are
+        migrated to `MesloLGL Nerd Font` (`font-meslo-lg-nerd-font`); only `mac-mini` (manual font
+        copy + iTerm2 Default profile) remains
 - [ ] Winter Cleaning (`mac-studio`): audit and remove remaining legacy iMac-era leftovers once
       dotfiles sync is in place
   - [ ] Legacy terminal configs for uninstalled/superseded apps (`~/.hyper.js`, `~/.hyper_plugins/`,

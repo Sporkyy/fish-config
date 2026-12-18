@@ -27,7 +27,7 @@ switch "$os"
         set prefixes /home/linuxbrew/.linuxbrew /usr/local
 end
 set -l preferred "$HOME/.local/bin" "$HOME/.cargo/bin" \
-    "$HOME/.cache/lm-studio/bin" "$HOME/.lando/bin"
+    "$HOME/.cache/lm-studio/bin" "$HOME/.lando/bin" "$HOME/.photon/bin"
 if test "$os" = Darwin
     set -a preferred "$HOME/.docker/bin"
     for vscode_app in "$HOME/Applications/Visual Studio Code.app" "/Applications/Visual Studio Code.app"

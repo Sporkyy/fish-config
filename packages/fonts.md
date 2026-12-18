@@ -7,12 +7,11 @@ because font installation paths and sources differ by machine.
 
 ## Required Font Families
 
-| Font Family                                 | Used By                                                                     | Homebrew (`Brewfile.fonts`)                                                                             | CachyOS (`pacman`)                              | Intel Mac (`mac-mini`)             |
-| :------------------------------------------ | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :---------------------------------------------- | :--------------------------------- |
-| `MesloLGL Nerd Font`                        | iTerm2 (`mac-studio`), `alacritty.linux.toml`, VS Code integrated terminal  | `font-meslo-lg-nerd-font`                                                                               | `ttf-meslo-nerd`                                | Manual `.ttf` copy from `mbp-home` |
-| `MesloLGS NF` _(legacy)_                    | `alacritty.macos.toml`, iTerm2 (`mbp-home` / `mac-mini`), VS Code log files | `font-meslo-for-powerlevel10k` _(Powerlevel10k relic — retire after switching to `MesloLGL Nerd Font`)_ | _(optional / `ttf-meslo-nerd`)_                 | Manual `.ttf` copy from `mbp-home` |
-| `Terminess Nerd Font` (`TerminessNF`)       | iTerm2 (`mbp-work`), VS Code terminal fallback                              | `font-terminess-ttf-nerd-font`                                                                          | `ttf-terminus-nerd`                             | Manual `.ttf` copy from `mbp-home` |
-| `MonoLisa` (`MonoLisaCode`, `MonoLisaText`) | VS Code editor & plain text (Settings Sync)                                 | _(licensed — manual)_                                                                                   | _(licensed — manual in `~/.local/share/fonts`)_ | _(licensed — manual)_              |
+| Font Family                                 | Used By                                                                                                  | Homebrew (`Brewfile.fonts`)    | CachyOS (`pacman`)                              | Intel Mac (`mac-mini`)             |
+| :------------------------------------------ | :------------------------------------------------------------------------------------------------------- | :----------------------------- | :---------------------------------------------- | :--------------------------------- |
+| `MesloLGL Nerd Font`                        | Alacritty (macOS & Linux), iTerm2 (`mbp-home` / `mac-mini` / `mac-studio`), VS Code terminal & log files | `font-meslo-lg-nerd-font`      | `ttf-meslo-nerd`                                | Manual `.ttf` copy from `mbp-home` |
+| `Terminess Nerd Font` (`TerminessNF`)       | iTerm2 (`mbp-work`), VS Code terminal fallback                                                           | `font-terminess-ttf-nerd-font` | `ttf-terminus-nerd`                             | Manual `.ttf` copy from `mbp-home` |
+| `MonoLisa` (`MonoLisaCode`, `MonoLisaText`) | VS Code editor & plain text (Settings Sync)                                                              | _(licensed — manual)_          | _(licensed — manual in `~/.local/share/fonts`)_ | _(licensed — manual)_              |
 
 ## Per-Host Font Destinations & Workflows
 

@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parents[1]
-ALL_TOPICS = ("fish", "git", "gh", "alacritty", "iterm2")
+ALL_TOPICS = ("fish", "git", "gh", "home", "alacritty", "iterm2")
 DEFAULT_SYSTEM_APPS = Path("/Applications")
 LOCAL_CONFIG_FILENAME = "fish-config-local.toml"
 
@@ -243,6 +243,12 @@ def build_topic_specs(ctx: LinkContext) -> dict[str, TopicSpec]:
             scan_dirs=(Path("."),),
         ),
         TopicSpec(
+            name="home",
+            target_dir=ctx.home,
+            managed={Path(".hushlogin"): repo / "home" / "hushlogin"},
+            scan_dirs=(Path("."),),
+        ),
+        TopicSpec(
             name="alacritty",
             target_dir=ctx.xdg_config / "alacritty",
             managed={
@@ -413,11 +419,19 @@ def is_within_repo(link_path: Path, repo_dir: Path) -> bool:
     return resolve_symlink_target(link_path).is_relative_to(repo_dir.resolve())
 
 
+def topic_scan_root(spec: TopicSpec, repo_dir: Path) -> Path:
+    """Return the repo subtree owned by spec for stale/unlink symlink scanning."""
+    if spec.name == "fish":
+        return repo_dir
+    return repo_dir / spec.name
+
+
 def find_stale_repo_symlinks(
     spec: TopicSpec, repo_dir: Path, managed: dict[Path, Path]
 ) -> list[Path]:
     """Find symlinks under managed dirs pointing into repo_dir that are no longer tracked."""
     stale: list[Path] = []
+    scan_root = topic_scan_root(spec, repo_dir)
     for rel_dir in spec.scan_dirs:
         directory = spec.target_dir / rel_dir
         if not directory.is_dir():
@@ -426,7 +440,7 @@ def find_stale_repo_symlinks(
             if not entry.is_symlink():
                 continue
             rel = entry.relative_to(spec.target_dir)
-            if rel not in managed and is_within_repo(entry, repo_dir):
+            if rel not in managed and is_within_repo(entry, scan_root):
                 stale.append(rel)
     return stale
 
@@ -434,12 +448,13 @@ def find_stale_repo_symlinks(
 def find_all_repo_symlinks(spec: TopicSpec, repo_dir: Path) -> list[Path]:
     """Find all symlinks under managed dirs pointing into repo_dir."""
     found: list[Path] = []
+    scan_root = topic_scan_root(spec, repo_dir)
     for rel_dir in spec.scan_dirs:
         directory = spec.target_dir / rel_dir
         if not directory.is_dir():
             continue
         for entry in sorted(directory.iterdir()):
-            if entry.is_symlink() and is_within_repo(entry, repo_dir):
+            if entry.is_symlink() and is_within_repo(entry, scan_root):
                 found.append(entry.relative_to(spec.target_dir))
     return found
 

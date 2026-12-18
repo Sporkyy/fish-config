@@ -7,12 +7,8 @@
 # - mac-studio has no `--fontdir` override, so fonts install into `~/Library/Fonts` without admin.
 # - mac-mini (Intel) has fallen off Homebrew support; copy font files manually from mbp-home.
 
-# MesloLGL Nerd Font (iTerm2 on mac-studio, VS Code integrated terminal)
+# MesloLGL Nerd Font (Alacritty, iTerm2, VS Code integrated terminal & log files)
 cask "font-meslo-lg-nerd-font"
-
-# LEGACY (Powerlevel10k relic — retire once alacritty.macos.toml, iTerm2, and VS Code
-# migrate from `MesloLGS NF` to `MesloLGL Nerd Font` via `font-meslo-lg-nerd-font`).
-cask "font-meslo-for-powerlevel10k"
 
 # Terminess Nerd Font / TerminessNF (iTerm2 on mbp-work, VS Code terminal fallback)
 cask "font-terminess-ttf-nerd-font"

@@ -2,8 +2,8 @@
 
 This repository holds the user's shared Fish and core dotfiles configuration—cloned to
 `~/GitHub/fish-config` on the Macs and `~/Documents/GitHub/fish-config` on this CachyOS Linux PC—and
-links runtime files from topic folders (`fish/`, `git/`, `gh/`, `alacritty/`, `iterm2/`) into
-`~/.config/` and host app directories via `make link`. It is shared between macOS (Intel and Apple
+links runtime files from topic folders (`fish/`, `git/`, `gh/`, `home/`, `alacritty/`, `iterm2/`)
+into `~`, `~/.config/`, and host app directories via `make link`. It is shared between macOS (Intel
 Silicon) and CachyOS Linux. Apple Silicon Macs use Homebrew; Intel Macs such as the Mac Mini use
 MacPorts under `/opt/local`, because Homebrew has deprecated Intel macOS. Changes can affect the
 next shell startup. Read [README.md](README.md) for setup and host-specific details.
@@ -36,6 +36,7 @@ next shell startup. Read [README.md](README.md) for setup and host-specific deta
 - `git/`: shared XDG Git config (`config`), OS credential defaults (`config.macos`/`config.linux`),
   global ignore (`ignore`), and host-local template (`local.example` for `~/.config/git/local`).
 - `gh/`: shared GitHub CLI config (`config.yml`, leaving `hosts.yml` local).
+- `home/`: default home-directory dotfiles (`hushlogin` -> `~/.hushlogin`).
 - `alacritty/`: Quoin theme (`themes/quoin.toml`) and OS-scoped configs
   (`alacritty.macos.toml`/`alacritty.linux.toml`), linked only where Alacritty is installed.
 - `iterm2/`: Quoin Dynamic Profile (`DynamicProfiles/quoin.json`), linked on macOS where `iTerm.app`
@@ -45,7 +46,11 @@ next shell startup. Read [README.md](README.md) for setup and host-specific deta
   CachyOS.
 - `scripts/link.py`: manages OS- and app-aware symlinks across topics and the
   `~/.config/fish/config.fish` loader shim across macOS and Linux.
-- `tests/`: isolated Python tests (standard library only) for the Fish setup and `scripts/link.py`.
+- `scripts/preflight.sh`, `scripts/install-deps.sh`, `scripts/lib/install-deps.sh`: cross-OS
+  (`brew`, `port`, `pacman`) preflight check/repair, system-package installer, and shared helper
+  library (kept identical to sibling repos).
+- `tests/`: isolated Python tests (standard library only) for the Fish setup, `scripts/link.py`, and
+  `scripts/preflight.sh`.
 - `Makefile`, `ruff.toml`, `pyrightconfig.json`, `.editorconfig`: symlink targets (`link`, `unlink`,
   `link-status`), unified `check`/`lint`/`format` gates, Python lint/format/type config, and editor
   formatting defaults.
@@ -99,8 +104,9 @@ it immediately. Pulling this repository does not install plugins or apply themes
 
 ## Validation
 
-There is no build step. Run `make check` as the umbrella gate (runs `lint`, `test`, and
-`scan-secrets`), or run individual targets:
+There is no build step. Run `make preflight-check` (or `make doctor`) to inspect machine readiness,
+`make preflight` to repair/install missing tooling and links, and `make check` as the umbrella gate
+(runs `lint`, `test`, and `scan-secrets`), or run individual targets:
 
 - `make test` (`python3 -m unittest discover -s tests`) for isolated configuration, symlink manager,
   Git hook, and Tide color persistence checks.
@@ -110,7 +116,7 @@ There is no build step. Run `make check` as the umbrella gate (runs `lint`, `tes
   them).
 - `make lint-md` / `make format-md` (pinned `prettier` + `markdownlint-cli` installed into
   `node_modules/` via `make md-tools`).
-- `make lint-shell` (`shellcheck -x` on `.githooks/`) and `make lint-fish`
+- `make lint-shell` (`shellcheck -x` on `.githooks/` and `scripts/*.sh`) and `make lint-fish`
   (`fish --no-config --no-execute` across tracked Fish files).
 - `git diff --check`.
 

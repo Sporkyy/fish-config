@@ -2,6 +2,78 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Setup: Preflight",
+      "detail": "Check machine, package manager, system tools, Git hooks, Markdown tools, and dotfiles links, and repair what can be fixed automatically.",
+      "type": "shell",
+      "command": "make preflight",
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: Preflight (Check Only)",
+      "detail": "Report machine, tool, Git hook, Markdown tool, and dotfiles link status without making changes.",
+      "type": "shell",
+      "command": "make preflight-check",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: Bootstrap",
+      "detail": "Set up a fresh clone or sync a stale machine: install missing system tools, Markdown tools, Git hooks, and dotfiles links.",
+      "type": "shell",
+      "command": "make bootstrap",
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: Diagnose Toolchain",
+      "detail": "Print the PATH tasks run with, core.hooksPath, and where each required tool resolves.",
+      "type": "shell",
+      "command": "make doctor",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: Link Dotfiles",
+      "detail": "Create or update managed dotfiles symlinks and the Fish config loader shim.",
+      "type": "shell",
+      "command": "make link",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: Link Status",
+      "detail": "Show link status across active and skipped dotfiles topics.",
+      "type": "shell",
+      "command": "make link-status",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Enable gitleaks Git hooks",
       "detail": "Point this clone's Git hooks at the tracked .githooks directory.",
       "type": "process",

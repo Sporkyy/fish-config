@@ -157,6 +157,24 @@ class FishConfigTest(unittest.TestCase):
             plain_paths.index(str(local_bin)), plain_paths.index("/usr/bin")
         )
 
+    def test_00_env_adds_photon_bin_only_when_present(self):
+        photon_bin = self.home / ".photon" / "bin"
+
+        res_missing = self.run_fish('printf "%s\\n" $PATH')
+        self.assertEqual(
+            res_missing.returncode, 0, res_missing.stdout + res_missing.stderr
+        )
+        self.assertNotIn(str(photon_bin), res_missing.stdout.splitlines())
+
+        photon_bin.mkdir(parents=True)
+        env_with_photon = dict(self.env, PATH=f"{photon_bin}:/usr/bin:/bin")
+        for env in (self.env, env_with_photon):
+            res = self.run_fish('printf "%s\\n" $PATH', env=env)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            paths = res.stdout.splitlines()
+            self.assertEqual(paths.count(str(photon_bin)), 1)
+            self.assertLess(paths.index(str(photon_bin)), paths.index("/usr/bin"))
+
     @unittest.skipUnless(
         platform.system() == "Darwin", "macOS-specific VS Code .app bundle path"
     )

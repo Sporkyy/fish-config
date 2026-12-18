@@ -6,8 +6,8 @@ and `~/Documents/GitHub/fish-config` on this CachyOS PC (matching the rest of th
 checkouts under `~/Documents/GitHub/`). `scripts/link.py` resolves its own repository path
 dynamically, so `make link` works from whichever folder you clone into. Repository docs and tooling
 stay at the root (`README.md`, `AGENTS.md`, `TODO.md`, `Makefile`, `scripts/`, `tests/`) while
-managed configurations live in topic folders (`fish/`, `git/`, `gh/`, `alacritty/`, `iterm2/`) and
-are linked selectively into `~/.config/` and host app directories.
+managed configurations live in topic folders (`fish/`, `git/`, `gh/`, `home/`, `alacritty/`,
+`iterm2/`) and are linked selectively into `~`, `~/.config/`, and host app directories.
 
 ## What syncs
 
@@ -26,6 +26,8 @@ are linked selectively into `~/.config/` and host app directories.
   (`config.macos`/`config.linux` -> `~/.config/git/os.gitconfig`), unified ignore rules (`ignore` ->
   `~/.config/git/ignore`), and host-local template `git/local.example` (for `~/.config/git/local`).
 - `gh/`: GitHub CLI config (`config.yml` -> `~/.config/gh/config.yml`; `hosts.yml` stays local).
+- `home/`: default home-directory dotfiles (`hushlogin` -> `~/.hushlogin`, silencing login banners
+  across macOS terminals).
 - `alacritty/`: Quoin palette (`themes/quoin.toml`) and OS-scoped `alacritty.toml`
   (`alacritty.macos.toml`/`alacritty.linux.toml`), linked automatically only when Alacritty is
   installed (`mac-studio` skips it).
@@ -56,7 +58,17 @@ Back up any existing `~/.config/fish` first. Install fish using the machine's pa
 Mac, see [which one](#package-manager)), then clone this repository to `~/GitHub/fish-config` on
 macOS or `~/Documents/GitHub/fish-config` on CachyOS (the examples below use `~/GitHub/fish-config`;
 substitute `~/Documents/GitHub/fish-config` on CachyOS). On CachyOS, also install the `fish-tide`
-package through pacman; it provides Tide system-wide. From fish on every host:
+package through pacman; it provides Tide system-wide. From fish (or bash/zsh) on a fresh clone, run
+one-click preflight—or in VS Code run the **Setup: Preflight** task—to install missing system tools,
+configure Git hooks, install pinned Markdown tools, and link dotfiles:
+
+```fish
+cd ~/GitHub/fish-config   # or ~/Documents/GitHub/fish-config on CachyOS
+make preflight
+```
+
+Or run each step manually (`make preflight-check` reports status without making changes, and
+`make doctor` shows where every tool resolves):
 
 ```fish
 cd ~/GitHub/fish-config   # or ~/Documents/GitHub/fish-config on CachyOS
@@ -64,9 +76,9 @@ git config core.hooksPath .githooks
 make link
 ```
 
-`make link` creates individual symlinks across active topics (`fish`, `git`, `gh`, plus `alacritty`
-and `iterm2` when those apps are detected on the host), prunes stale symlinks pointing into this
-repository, and writes a `# >>> fish-config managed >>>` loader shim in
+`make link` creates individual symlinks across active topics (`fish`, `git`, `gh`, `home`, plus
+`alacritty` and `iterm2` when those apps are detected on the host), prunes stale symlinks pointing
+into this repository, and writes a `# >>> fish-config managed >>>` loader shim in
 `~/.config/fish/config.fish`. Useful flags:
 
 - `make link DRY_RUN=1`: preview changes without touching files.
@@ -106,7 +118,8 @@ source ~/GitHub/fish-config/fish/tide-theme.fish
 test -e ~/.config/fish/conf.d/99-local.fish; or cp ~/GitHub/fish-config/fish/conf.d/99-local.fish.example ~/.config/fish/conf.d/99-local.fish
 ```
 
-In VS Code, the "Enable gitleaks Git hooks" task runs the same `core.hooksPath` setting. Edit
+In VS Code, **Setup: Preflight** (or **Setup: Preflight (Check Only)**) runs the same checks from
+the Command Palette, and **Enable gitleaks Git hooks** sets `core.hooksPath` on its own. Edit
 `~/.config/fish/conf.d/99-local.fish` for that machine, then open a new terminal. Install a Nerd
 Font and select it in the terminal for Tide's icons. To change the login shell, add the installed
 fish executable to `/etc/shells` if needed, then use that same path with `chsh -s`.
@@ -115,9 +128,10 @@ fish executable to `/etc/shells` if needed, then use that same path with `chsh -
 
 Commit intended shared changes before pulling. Use `git pull --ff-only` for a routine update; if
 histories diverge, review and merge the changes instead of resetting either machine. Whenever files
-in `fish/conf.d/` or `fish/functions/` are added or removed, run `make link` to add new symlinks and
-prune stale ones. Then open a new terminal to load all startup files. The `reload` abbreviation only
-reloads `config.fish`.
+in `fish/conf.d/` or `fish/functions/` are added or removed (or to bring a stale machine into sync
+with new tools and hooks), run `make preflight` (or `make link`) to add new symlinks, prune stale
+ones, and refresh `node_modules/`. Then open a new terminal to load all startup files. The `reload`
+abbreviation only reloads `config.fish`.
 
 Run `fisher update` on the Macs when you want to refresh plugins; CachyOS updates Tide through its
 package instead. To adopt the shared prompt snapshot, run
@@ -348,8 +362,10 @@ importing only the useful parts:
 
 ## Validation
 
-Run `make check` to run every gate at once (Python, Markdown, shell, and Fish linters, unit tests,
-and gitleaks secret scan), then `git diff --check`:
+Run `make preflight` (or `make bootstrap`) once on a clone to ensure tools, hooks, and
+`node_modules/` are ready (or `make preflight-check` / `make doctor` to inspect without changing
+anything), then run `make check` to run every gate at once (Python, Markdown, shell, and Fish
+linters, unit tests, and gitleaks secret scan), followed by `git diff --check`:
 
 - **Tests & secret scan:** `make test` (`python3 -m unittest discover -s tests`) runs isolated Fish,
   Tide, symlink-manager, and Git-hook checks without modifying live user files; `make scan-secrets`
@@ -362,6 +378,6 @@ and gitleaks secret scan), then `git diff --check`:
   `package-lock.json` (`.prettierrc.json`, `.prettierignore`, `.markdownlint.json`), installed into
   `node_modules/` via `make md-tools` (`npm ci`); never use global npm installs, which drift across
   machines. Run `make lint-md` or `make format-md`.
-- **Shell & Fish:** `make lint-shell` runs `shellcheck -x` on `.githooks/`; `make lint-fish`
-  parse-checks tracked Fish files with `fish --no-config --no-execute`. (`make lint` and
-  `make format` run the combined linters/formatters.)
+- **Shell & Fish:** `make lint-shell` runs `shellcheck -x` on `.githooks/` and `scripts/*.sh`;
+  `make lint-fish` parse-checks tracked Fish files with `fish --no-config --no-execute`.
+  (`make lint` and `make format` run the combined linters/formatters.)

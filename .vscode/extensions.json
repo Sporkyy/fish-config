@@ -3,7 +3,9 @@
     "esbenp.prettier-vscode",
     "davidanson.vscode-markdownlint",
     "charliermarsh.ruff",
+    "ms-python.python",
     "bmalehorn.vscode-fish",
+    "timonwong.shellcheck",
     "ms-vscode.makefile-tools"
   ]
 }

@@ -1,10 +1,19 @@
 SHELL := /bin/sh
 
+# Non-interactive callers (VS Code tasks, git hooks) may start without login PATH entries.
+# Append user-local and package-manager bin directories without displacing caller precedence.
+PKG_DIRS := /opt/local/bin /opt/homebrew/bin /usr/local/bin /home/linuxbrew/.linuxbrew/bin
+empty :=
+space := $(empty) $(empty)
+PKG_FOUND := $(strip $(foreach d,$(PKG_DIRS),$(wildcard $(d))))
+export PATH := $(if $(PATH),$(PATH):)$(HOME)/.local/bin$(if $(PKG_FOUND),:$(subst $(space),:,$(PKG_FOUND)))
+
 # Ruff and Pyright come from the host's package manager (Homebrew or MacPorts
 # on macOS, pacman on CachyOS). The tests use only the standard library, so
 # there is no virtual environment to install them into.
 PY_DIRS := scripts tests
-SHELL_FILES := .githooks/_gitleaks.sh .githooks/pre-commit .githooks/pre-push
+SHELL_FILES := .githooks/_gitleaks.sh .githooks/pre-commit .githooks/pre-push \
+	scripts/install-deps.sh scripts/lib/install-deps.sh scripts/preflight.sh
 
 # Markdown tooling is pinned in package.json/package-lock.json and run from node_modules,
 # never a global npm install, which drifts between machines. Prettier formats (prose wrapped
@@ -21,14 +30,50 @@ LINK_ARGS := $(TARGET_ARG) $(TOPICS_ARG) $(SKIP_TOPICS_ARG)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help md-tools format-md lint-md lint-python format-python lint-shell lint-fish \
-	lint format test scan-secrets check link unlink link-status
+.PHONY: help system-deps preflight preflight-check bootstrap doctor md-tools format-md lint-md \
+	lint-python format-python lint-shell lint-fish lint format test scan-secrets check \
+	link unlink link-status
 
 help: ## List every target
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 	  | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
+system-deps: ## Install missing system packages via Homebrew, MacPorts, or pacman
+	bash scripts/install-deps.sh
+
+preflight: ## Check and repair tools, Git hooks, Markdown tools, and dotfiles links
+	bash scripts/preflight.sh
+
+preflight-check: ## Report machine and checkout readiness without making changes
+	bash scripts/preflight.sh --check
+
+bootstrap: preflight ## Set up a fresh clone or bring a stale machine into sync
+
+doctor: ## Print PATH, Git hooks, and where each required tool resolves
+	@echo "PATH=$(PATH)"
+	@hooks=$$(git config --get core.hooksPath 2>/dev/null || true); \
+	printf '  %-22s %s\n' "core.hooksPath" "$${hooks:-UNSET (run: git config core.hooksPath .githooks)}"
+	@for c in fish python3 git gitleaks ruff pyright shellcheck node npm; do \
+	  if ! p=$$(command -v $$c 2>/dev/null); then \
+	    printf '  %-22s MISSING\n' "$$c"; \
+	  elif version=$$("$$c" --version 2>&1); then \
+	    v=$$(printf '%s\n' "$$version" | head -n 1); \
+	    printf '  %-22s %s (%s)\n' "$$c" "$$p" "$$v"; \
+	  else \
+	    printf '  %-22s BROKEN (%s)\n%s\n' "$$c" "$$p" "$$version"; \
+	  fi; \
+	done
+	@for m in prettier markdownlint-cli; do \
+	  if [ -d "node_modules/$$m" ]; then \
+	    printf '  %-22s node_modules\n' "$$m"; \
+	  else \
+	    printf '  %-22s MISSING (run: make md-tools)\n' "$$m"; \
+	  fi; \
+	done
+
 node_modules/.package-lock.json: package.json package-lock.json
+	@command -v npm >/dev/null 2>&1 || { \
+		echo "npm not found: run 'make preflight' or 'make system-deps' first." >&2; exit 1; }
 	npm ci --no-audit --no-fund
 
 md-tools: node_modules/.package-lock.json ## Install pinned Markdown tools into node_modules

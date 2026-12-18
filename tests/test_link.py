@@ -82,7 +82,7 @@ class LinkManagerTest(unittest.TestCase):
         ):
             shutil.copy(src_fish / "functions" / name, dest_fish / "functions" / name)
 
-        for topic in ("git", "gh", "alacritty", "iterm2"):
+        for topic in ("git", "gh", "home", "alacritty", "iterm2"):
             shutil.copytree(ROOT / topic, dest_repo / topic)
 
         shutil.copytree(ROOT / "scripts", dest_repo / "scripts")
@@ -446,6 +446,11 @@ class MultiTopicLinkTest(unittest.TestCase):
             (self.xdg_config / "gh" / "config.yml").resolve(),
             (self.repo / "gh" / "config.yml").resolve(),
         )
+        self.assertTrue((self.home / ".hushlogin").is_symlink())
+        self.assertEqual(
+            (self.home / ".hushlogin").resolve(),
+            (self.repo / "home" / "hushlogin").resolve(),
+        )
 
         # Alacritty skipped and directory not created; iTerm2 Dynamic Profile linked.
         self.assertFalse((self.xdg_config / "alacritty").exists())
@@ -500,6 +505,10 @@ class MultiTopicLinkTest(unittest.TestCase):
             (self.xdg_config / "alacritty" / "themes" / "quoin.toml").resolve(),
             (self.repo / "alacritty" / "themes" / "quoin.toml").resolve(),
         )
+        self.assertEqual(
+            (self.home / ".hushlogin").resolve(),
+            (self.repo / "home" / "hushlogin").resolve(),
+        )
         self.assertFalse((self.home / "Library").exists())
 
         status_res = self.run_link(
@@ -509,6 +518,35 @@ class MultiTopicLinkTest(unittest.TestCase):
             status_res.returncode, 0, status_res.stdout + status_res.stderr
         )
         self.assertIn("[iterm2] skipped (darwin only)", status_res.stdout)
+
+    def test_home_topic_replaces_empty_hushlogin_and_scopes_unlink(self) -> None:
+        (self.home / ".hushlogin").write_bytes(b"")
+        stale_home_link = self.home / ".old-home-link"
+        stale_home_link.symlink_to((self.repo / "home" / "removed").resolve())
+        other_topic_link = self.home / ".other-topic-link"
+        other_topic_link.symlink_to((self.repo / "git" / "config").resolve())
+
+        res_link = self.run_link("link", "--topics", "home", os_name="darwin")
+        self.assertEqual(res_link.returncode, 0, res_link.stdout + res_link.stderr)
+        self.assertTrue((self.home / ".hushlogin").is_symlink())
+        self.assertEqual(
+            (self.home / ".hushlogin").resolve(),
+            (self.repo / "home" / "hushlogin").resolve(),
+        )
+        self.assertFalse(stale_home_link.is_symlink())
+        self.assertTrue(other_topic_link.is_symlink())
+
+        res_status = self.run_link("status", "--topics", "home", os_name="darwin")
+        self.assertEqual(
+            res_status.returncode, 0, res_status.stdout + res_status.stderr
+        )
+
+        res_unlink = self.run_link("unlink", "--topics", "home", os_name="darwin")
+        self.assertEqual(
+            res_unlink.returncode, 0, res_unlink.stdout + res_unlink.stderr
+        )
+        self.assertFalse((self.home / ".hushlogin").exists())
+        self.assertTrue(other_topic_link.is_symlink())
 
     def test_local_overrides_explicit_topics_and_unknown_topic(self) -> None:
         (self.user_apps / "Alacritty.app").mkdir()

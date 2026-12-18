@@ -11,5 +11,5 @@ opacity = 0.85
 blur = true
 
 [font]
-normal = { family = "MesloLGS NF", style = "Regular" }
+normal = { family = "MesloLGL Nerd Font", style = "Regular" }
 size = 16.0
