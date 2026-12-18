@@ -26,9 +26,12 @@ Lightweight tracker for planned changes and future improvements.
         removed `~/.gitconfig` and `~/.gitignore_global`
   - [x] `mbp-work`: Phase 1 migrated (run `git pull` + `make preflight` to pick up `home/.hushlogin`
         and updated `alacritty/alacritty.macos.toml`)
-  - [ ] Remaining hosts (`cachyos`, `mac-mini`, `mac-studio`): run `make preflight` / `make link`,
-        copy `git/local.example` -> `~/.config/git/local` (identity/signing/`safe.directory`), and
-        remove legacy `~/.gitconfig` and `~/.gitignore_global` once migrated
+  - [x] `mac-studio`: Phase 1 migrated (all active topics linked including `home/.hushlogin`,
+        `~/.config/git/local` set, legacy `~/.gitconfig` & `~/.gitignore_global` retired,
+        `git-lfs`/`fzf`/`zoxide` installed, `make preflight-check` passing with 0 warnings)
+  - [ ] Remaining hosts (`cachyos`, `mac-mini`): run `make preflight` / `make link`, copy
+        `git/local.example` -> `~/.config/git/local` (identity/signing/`safe.directory`), and remove
+        legacy `~/.gitconfig` and `~/.gitignore_global` once migrated
   - [ ] Install `git-delta` on `cachyos` (`sudo pacman -S git-delta`) and `ruff`/`pyright` on
         `mac-mini`
 - [ ] Phase 2: Canonical `agents/` shared markdown rules, optional macOS `zsh/` fallback (from
@@ -52,11 +55,11 @@ Lightweight tracker for planned changes and future improvements.
     - [x] Shared Homebrew: uninstall `powerlevel10k`, `starship`, `zsh-autosuggestions`,
           `zsh-history-substring-search`, `zsh-syntax-highlighting`, and
           `font-meslo-for-powerlevel10k`
-  - [ ] Mac Studio (`mac-studio`): uninstall `powerlevel10k`, `starship`, `oh-my-posh`, `xonsh`,
-        `zsh-autosuggestions`, and `zsh-syntax-highlighting` formulas; remove
+  - [x] Mac Studio (`mac-studio`): uninstall `powerlevel10k`, `starship`, `oh-my-posh`, `xonsh`,
+        `zsh-autosuggestions`, and `zsh-syntax-highlighting` formulae; remove
         `~/.config/starship.toml`, `~/.zshrc`, `~/.zprofile`, `~/.zprofile.codex-backup-*`,
-        `~/.zsh-backup-*`, `~/.zcompdump`, `~/.zcompcache/`, `~/.bashrc`, `~/.bash_profile`,
-        `~/.profile`, and `~/.mkshrc`
+        `~/.zsh-backup-*`, `~/.zcompdump`, `~/.zcompcache/`, `~/.zsh_sessions/`, `~/.bashrc`,
+        `~/.bash_profile`, `~/.profile`, and `~/.mkshrc`
   - [ ] Mac Mini (`mac-mini`): remove `~/.p10k.zsh` (95 KB), `~/.zlogin`, 1-byte `~/.bash_profile`,
         and legacy `~/.hyper.js`; **preserve** its clean prompt-free `~/.zshenv` + `~/.zshrc` as the
         fallback baseline for all Macs, and ensure iTerm2 uses login shell `fish` (via `Quoin`
@@ -71,7 +74,7 @@ Lightweight tracker for planned changes and future improvements.
       dotfiles sync is in place
   - [ ] Legacy terminal configs for uninstalled/superseded apps (`~/.hyper.js`, `~/.hyper_plugins/`,
         2022 `~/.config/kitty/kitty.conf`, legacy YAML `~/.config/alacritty/alacritty.yml`)
-  - [ ] Legacy shell & prompt cruft: see cross-host shell/prompt cleanup item above
+  - [x] Legacy shell & prompt cruft: see cross-host shell/prompt cleanup item above
   - [ ] Stale Git/VCS cruft (Sourcetree `difftool`/`mergetool` blocks in `~/.gitconfig`, obsolete
         `~/.config/git/ignore`, `~/.gitflow_export`, `~/.hgignore_global`)
   - [ ] Old dev/app leftovers (`~/.asdfrc`, `~/.tool-versions`, `~/.gemrc`, `~/.yarnrc`,
@@ -79,7 +82,7 @@ Lightweight tracker for planned changes and future improvements.
         `~/.config/.rainlendar2/`, `~/.config/filezilla/`, `~/.config/gatsby/`,
         `~/.config/joplin-desktop/`, `~/.pantheonlocaldev/`, `~/.phpls/`, `~/.wallaby/`, old
         `MAMP`/`Nginx`/`Local Sites` folders)
-  - [ ] Homebrew & desktop app audit: prune unused formulas (e.g. `python@3.9`, `pipenv`, `pyenv`,
+  - [ ] Homebrew & desktop app audit: prune unused formulae (e.g. `python@3.9`, `pipenv`, `pyenv`,
         `xonsh`), trim redundant `font-*` casks (150 installed), and check whether Hammerspoon,
         Karabiner, Finicky, and duplicate window managers/editors in `~/Applications/` are still
         used

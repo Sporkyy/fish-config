@@ -67,8 +67,9 @@ across your three package managers.
   / `fd` / `fzf` / `zoxide` if desired.
 - **`mac-mini`:** Missing `ruff` and `pyright` for `make lint-python`, and `git-lfs` referenced in
   `git/config`.
-- **`mac-studio`:** `brew bundle check --file=packages/Brewfile.core` reports 5 missing formulas:
-  `git-lfs`, `fzf`, `zoxide`, `jq`, and `pyright`.
+- **`mac-studio`:** `git-lfs`, `fzf`, and `zoxide` are installed;
+  `brew bundle check --file=packages/Brewfile.core` now only flags `jq` (using macOS `/usr/bin/jq`)
+  and `pyright` (using npm-installed `/opt/homebrew/bin/pyright`).
 
 ## Draft Usage (Fish)
 

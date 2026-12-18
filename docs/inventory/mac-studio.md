@@ -162,7 +162,7 @@
 
 ### 7. Installed Packages (Requested / Leaves)
 
-- **CLI / Dev (`brew leaves`, 79 formulas):**
+- **CLI / Dev (`brew leaves`, 79 formulae):**
   - _Shell & prompt:_ `fish`, `oh-my-posh`, `powerlevel10k`, `starship`, `xonsh`,
     `zsh-autosuggestions`, `zsh-syntax-highlighting`
   - _Git / VCS & security:_ `gh`, `git`, `git-absorb`, `git-delta`, `git-filter-repo`, `gitleaks`,

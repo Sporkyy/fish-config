@@ -206,7 +206,7 @@ Note: `/opt/homebrew` is shared machine-wide on this MacBook Pro across both `mb
   - _Media / archive / utility CLI:_ `context7-mcp`, `cuetools`, `f3`, `ffmpeg@8`, `folderify`,
     `html2markdown`, `icoutils`, `iperf3`, `mas`, `mpv`, `par2`, `pillow`, `pngquant`, `rsgain`,
     `rtmpdump`, `sevenzip`, `tag`, `terminal-notifier`, `tesseract`, `unar`, `vips`, `wimlib`, plus
-    emulator/game CLI formulas (`crispy-doom`, `ppsspp`). `1password-cli` is installed as a cask.
+    emulator/game CLI formulae (`crispy-doom`, `ppsspp`). `1password-cli` is installed as a cask.
 - **Terminals / Editors:** `iterm2`, `itermai`, `neovim`, `nextpad++`, `bean`, `obsidian`,
   `fsnotes`, `heynote`, `nvalt`, `beyond-compare`, plus VS Code (installed outside Homebrew casks)
   and AI coding tools (`claude`, `claude-code`, `codex`, `chatgpt`, `lm-studio`, `auto-claude`,

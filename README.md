@@ -118,8 +118,9 @@ source ~/GitHub/fish-config/fish/tide-theme.fish
 test -e ~/.config/fish/conf.d/99-local.fish; or cp ~/GitHub/fish-config/fish/conf.d/99-local.fish.example ~/.config/fish/conf.d/99-local.fish
 ```
 
-In VS Code, **Setup: Preflight** (or **Setup: Preflight (Check Only)**) runs the same checks from
-the Command Palette, and **Enable gitleaks Git hooks** sets `core.hooksPath` on its own. Edit
+In VS Code, **Setup: Preflight**, **Setup: Preflight (Force)** (runs `make preflight FORCE=1` to
+back up and replace conflicting targets), or **Setup: Preflight (Check Only)** runs the same checks
+from the Command Palette, and **Enable gitleaks Git hooks** sets `core.hooksPath` on its own. Edit
 `~/.config/fish/conf.d/99-local.fish` for that machine, then open a new terminal. Install a Nerd
 Font and select it in the terminal for Tide's icons. To change the login shell, add the installed
 fish executable to `/etc/shells` if needed, then use that same path with `chsh -s`.

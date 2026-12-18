@@ -41,8 +41,8 @@ help: ## List every target
 system-deps: ## Install missing system packages via Homebrew, MacPorts, or pacman
 	bash scripts/install-deps.sh
 
-preflight: ## Check and repair tools, Git hooks, Markdown tools, and dotfiles links
-	bash scripts/preflight.sh
+preflight: ## Check and repair tools, Git hooks, Markdown tools, and dotfiles links (FORCE=1 backs up conflicts)
+	bash scripts/preflight.sh $(FORCE_ARG)
 
 preflight-check: ## Report machine and checkout readiness without making changes
 	bash scripts/preflight.sh --check

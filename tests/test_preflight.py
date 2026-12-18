@@ -50,15 +50,16 @@ class PreflightTest(unittest.TestCase):
         path.chmod(0o755)
 
     def test_preflight_rejects_unknown_option(self) -> None:
-        res = subprocess.run(
-            ["bash", str(ROOT / "scripts" / "preflight.sh"), "--bogus"],
-            check=False,
-            text=True,
-            capture_output=True,
-            timeout=20,
-        )
-        self.assertEqual(res.returncode, 2)
-        self.assertIn("Usage:", res.stderr)
+        for bad_args in (["--bogus"], ["--check", "--force"]):
+            res = subprocess.run(
+                ["bash", str(ROOT / "scripts" / "preflight.sh"), *bad_args],
+                check=False,
+                text=True,
+                capture_output=True,
+                timeout=20,
+            )
+            self.assertEqual(res.returncode, 2)
+            self.assertIn("Usage:", res.stderr)
 
     def test_install_deps_dry_run_for_each_manager(self) -> None:
         bin_dir = self.build_hermetic_bin()
@@ -265,6 +266,68 @@ class PreflightTest(unittest.TestCase):
         self.assertEqual(doc_res.returncode, 0, doc_res.stdout + doc_res.stderr)
         self.assertIn("PATH=", doc_res.stdout)
         self.assertIn("core.hooksPath", doc_res.stdout)
+
+    def test_check_links_force_backs_up_conflicts(self) -> None:
+        repo = self.root / "repo"
+        repo.mkdir()
+        shutil.copytree(ROOT / "scripts", repo / "scripts")
+        for topic in ("fish", "git", "gh", "home", "alacritty", "iterm2"):
+            shutil.copytree(ROOT / topic, repo / topic)
+
+        home = self.root / "home"
+        xdg = home / ".config"
+        sys_apps = self.root / "SysApps"
+        sys_apps.mkdir()
+        (xdg / "gh").mkdir(parents=True)
+        (xdg / "gh" / "config.yml").write_text("git_protocol: ssh\n", encoding="utf-8")
+        (xdg / "git").mkdir(parents=True)
+        (xdg / "git" / "local").write_text("[user]\n\tname = Test\n", encoding="utf-8")
+
+        env = dict(
+            os.environ,
+            HOME=str(home),
+            XDG_CONFIG_HOME=str(xdg),
+            DOTFILES_SYSTEM_APPS_DIR=str(sys_apps),
+        )
+        env.pop("FISH_CONFIG_DIR", None)
+
+        def run_check_links(force_flag: int) -> subprocess.CompletedProcess[str]:
+            cmd = (
+                f'REPO="$1"; source "$2"; HEAL=1; FORCE={force_flag}; '
+                'check_links; echo "ERRORS=$ERRORS REPAIRS=$REPAIRS"'
+            )
+            return subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    cmd,
+                    "_",
+                    str(repo),
+                    str(ROOT / "scripts" / "preflight.sh"),
+                ],
+                check=False,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=20,
+            )
+
+        no_force = run_check_links(0)
+        self.assertEqual(no_force.returncode, 0, no_force.stdout + no_force.stderr)
+        self.assertIn("ERRORS=1 REPAIRS=0", no_force.stdout)
+        self.assertIn("make preflight FORCE=1", no_force.stdout)
+        self.assertFalse((xdg / "gh" / "config.yml").is_symlink())
+
+        forced = run_check_links(1)
+        self.assertEqual(forced.returncode, 0, forced.stdout + forced.stderr)
+        self.assertIn("ERRORS=0 REPAIRS=1", forced.stdout)
+        self.assertTrue((xdg / "gh" / "config.yml").is_symlink())
+        backups = list((xdg / "gh").glob(".fish-config-backup-*"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(
+            (backups[0] / "config.yml").read_text(encoding="utf-8"),
+            "git_protocol: ssh\n",
+        )
 
 
 if __name__ == "__main__":

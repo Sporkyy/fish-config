@@ -7,6 +7,7 @@
 #
 #   scripts/preflight.sh            check and repair
 #   scripts/preflight.sh --check    check only; change nothing
+#   scripts/preflight.sh --force    check and repair, backing up conflicting link targets
 #
 # Exit status: 0 when everything works (warnings allowed), 1 when something still needs a person,
 # 2 for bad arguments. Repairs reuse the repo's own entry points (scripts/install-deps.sh,
@@ -25,6 +26,7 @@ ERRORS=0
 WARNINGS=0
 REPAIRS=0
 HEAL=1
+FORCE=0
 
 section() { printf '\n%s\n' "$1"; }
 ok() { printf '  ✓ %s\n' "$1"; }
@@ -214,8 +216,19 @@ check_links() {
         ok "all active dotfiles links are healthy"
     else
         printf '%s\n' "$status_out" | grep -E 'missing|conflict|stale|outdated|unmanaged|unmigrated|error:' | sed 's/^/      /'
-        if [[ $status_out == *"conflict"* || $status_out == *"unmigrated"* ]]; then
-            fail "dotfiles link conflicts need attention (review above or run: make link FORCE=1)"
+        if [[ $status_out == *"unmigrated"* ]]; then
+            fail "dotfiles links cannot proceed until the repository is moved out of target"
+        elif [[ $status_out == *"conflict"* ]]; then
+            if ((HEAL && FORCE)); then
+                if heal python3 "$REPO/scripts/link.py" link --force &&
+                    python3 "$REPO/scripts/link.py" status >/dev/null 2>&1; then
+                    repaired "linked managed dotfiles (conflicts backed up)"
+                else
+                    fail "dotfiles links still need attention (run: make link FORCE=1)"
+                fi
+            else
+                fail "dotfiles link conflicts need attention (review above or run: make preflight FORCE=1 or make link FORCE=1)"
+            fi
         elif ((!HEAL)); then
             note "would run: python3 $REPO/scripts/link.py link"
             fail "dotfiles links are missing or outdated (run: make link)"
@@ -237,17 +250,25 @@ check_links() {
 }
 
 main() {
-    case ${1:-} in
-        '') ;;
-        --check) HEAL=0 ;;
-        *)
-            echo "Usage: $0 [--check]" >&2
-            exit 2
-            ;;
-    esac
+    if (($# == 0)); then
+        :
+    elif (($# == 1)) && [[ $1 == --check ]]; then
+        HEAL=0
+    elif (($# == 1)) && [[ $1 == --force ]]; then
+        FORCE=1
+    else
+        echo "Usage: $0 [--check | --force]" >&2
+        exit 2
+    fi
     cd "$REPO" || exit 1
     extend_path
-    echo "Pre-flight for $REPO ($( ((HEAL)) && echo 'check and repair' || echo 'check only' ))"
+    local mode='check and repair'
+    if ((!HEAL)); then
+        mode='check only'
+    elif ((FORCE)); then
+        mode='check and repair, force'
+    fi
+    echo "Pre-flight for $REPO ($mode)"
     check_machine
     check_manager
     check_system
