@@ -24,8 +24,9 @@ Lightweight tracker for planned changes and future improvements.
 - [ ] Roll out Phase 1 across all five accounts:
   - [x] `mbp-home`: linked all topics (`make link FORCE=1`), migrated `~/.config/git/local`, and
         removed `~/.gitconfig` and `~/.gitignore_global`
-  - [x] `mbp-work`: Phase 1 migrated (run `git pull` + `make preflight` to pick up `home/.hushlogin`
-        and updated `alacritty/alacritty.macos.toml`)
+  - [x] `mbp-work`: linked all topics (`make preflight`, including `home/.hushlogin` and
+        `MesloLGL Nerd Font` in `alacritty/alacritty.macos.toml`), migrated `~/.config/git/local`,
+        and removed `~/.gitconfig` and `~/.gitignore_global`
   - [x] `mac-studio`: Phase 1 migrated (all active topics linked including `home/.hushlogin`,
         `~/.config/git/local` set, legacy `~/.gitconfig` & `~/.gitignore_global` retired,
         `git-lfs`/`fzf`/`zoxide` installed, `make preflight-check` passing with 0 warnings)
