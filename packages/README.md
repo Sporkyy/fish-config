@@ -22,26 +22,26 @@ across your three package managers.
 
 ## Cross-Host Matrix
 
-| Tool                             | Homebrew (Apple Silicon)                     | MacPorts (Intel Mac)                              | `pacman` / `paru` (CachyOS)                  | Notes                                     |
-| :------------------------------- | :------------------------------------------- | :------------------------------------------------ | :------------------------------------------- | :---------------------------------------- |
-| Fish shell                       | `fish`                                       | `fish`                                            | `fish`                                       | Required                                  |
-| Tide v7 prompt                   | _(Fisher `fish_plugins`)_                    | _(Fisher `fish_plugins`)_                         | `fish-tide` _(AUR)_                          | CachyOS uses system package               |
-| Git                              | `git`                                        | `git`                                             | `git`                                        | Required                                  |
-| Secret scanner                   | `gitleaks`                                   | `gitleaks`                                        | `gitleaks`                                   | Required by `.githooks/`                  |
-| Python 3                         | `python@3.14`                                | `python314`                                       | `python`                                     | Required for `scripts/link.py`            |
-| GitHub CLI                       | `gh`                                         | `gh`                                              | `github-cli`                                 | Wired into `gh/` & Linux Git creds        |
-| Syntax-highlighted diffs         | `git-delta`                                  | `git-delta`                                       | `git-delta`                                  | Wired into `git/config`                   |
-| Git LFS                          | `git-lfs`                                    | `git-lfs`                                         | `git-lfs`                                    | Wired into `git/config`                   |
-| Fixup commits                    | `git-absorb`                                 | `git-absorb`                                      | `git-absorb`                                 | `gabs` / `gabsr` abbrs                    |
-| Modern `ls` / `cat`              | `eza`, `bat`                                 | `eza`, `bat`                                      | `eza`, `bat`                                 | `ls`/`cat`/`MANPAGER`                     |
-| Search & navigation              | `ripgrep`, `fd`, `fzf`, `zoxide`             | `ripgrep`, `fd`, `fzf`, `zoxide`                  | `ripgrep`, `fd`, `fzf`, `zoxide`             | `rg`, `fdf`, `fzf`, `z`/`zi`              |
-| Disk, process & text             | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq` | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq`      | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq` | Wired into Fish abbrs                     |
-| Simplified man pages             | `tlrc`                                       | `tealdeer`                                        | `tealdeer`                                   | `help` abbr (`tldr`)                      |
-| Greeting banner                  | `macchina` _(or `fastfetch`)_                | `fastfetch` _(or Cargo `macchina`)_               | `fastfetch`                                  | Used by `fish_greeting`                   |
-| Repo lint & shell tools          | `ruff`, `pyright`, `shellcheck`, `shfmt`     | `shellcheck`, `shfmt` _(verify `ruff`/`pyright`)_ | `ruff`, `pyright`, `shellcheck`, `shfmt`     | `make lint-python`, hook checks           |
-| Extra dev CLI                    | `uv`, `jj`, `hyperfine`, `tokei`             | `uv`, `jujutsu`, `hyperfine`, `tokei`             | `uv`, `jujutsu`, `hyperfine`, `tokei`        | `bench`, `loc`, Python tools              |
-| Modern Bash                      | `bash`                                       | `bash`                                            | _(system `bash`)_                            | `bash` abbr on macOS                      |
-| Terminal (work-safe vs personal) | `iterm2` _(cask)_                            | _(vendor iTerm2/Alacritty)_                       | `alacritty`                                  | Unsigned apps stay out of `Brewfile.core` |
+| Tool                             | Homebrew (Apple Silicon)                     | MacPorts (Intel Mac)                         | `pacman` / `paru` (CachyOS)                  | Notes                                     |
+| :------------------------------- | :------------------------------------------- | :------------------------------------------- | :------------------------------------------- | :---------------------------------------- |
+| Fish shell                       | `fish`                                       | `fish`                                       | `fish`                                       | Required                                  |
+| Tide v7 prompt                   | _(Fisher `fish_plugins`)_                    | _(Fisher `fish_plugins`)_                    | `fish-tide` _(AUR)_                          | CachyOS uses system package               |
+| Git                              | `git`                                        | `git`                                        | `git`                                        | Required                                  |
+| Secret scanner                   | `gitleaks`                                   | `gitleaks`                                   | `gitleaks`                                   | Required by `.githooks/`                  |
+| Python 3                         | `python@3.14`                                | `python314`                                  | `python`                                     | Required for `scripts/link.py`            |
+| GitHub CLI                       | `gh`                                         | `gh`                                         | `github-cli`                                 | Wired into `gh/` & Linux Git creds        |
+| Syntax-highlighted diffs         | `git-delta`                                  | `git-delta`                                  | `git-delta`                                  | Wired into `git/config`                   |
+| Git LFS                          | `git-lfs`                                    | `git-lfs`                                    | `git-lfs`                                    | Wired into `git/config`                   |
+| Fixup commits                    | `git-absorb`                                 | `git-absorb`                                 | `git-absorb`                                 | `gabs` / `gabsr` abbrs                    |
+| Modern `ls` / `cat`              | `eza`, `bat`                                 | `eza`, `bat`                                 | `eza`, `bat`                                 | `ls`/`cat`/`MANPAGER`                     |
+| Search & navigation              | `ripgrep`, `fd`, `fzf`, `zoxide`             | `ripgrep`, `fd`, `fzf`, `zoxide`             | `ripgrep`, `fd`, `fzf`, `zoxide`             | `rg`, `fdf`, `fzf`, `z`/`zi`              |
+| Disk, process & text             | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq` | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq` | `dust`, `duf`, `procs`, `bottom`, `sd`, `jq` | Wired into Fish abbrs                     |
+| Simplified man pages             | `tlrc`                                       | `tealdeer`                                   | `tealdeer`                                   | `help` abbr (`tldr`)                      |
+| Greeting banner                  | `macchina` _(or `fastfetch`)_                | `fastfetch` _(or Cargo `macchina`)_          | `fastfetch`                                  | Used by `fish_greeting`                   |
+| Repo lint & shell tools          | `ruff`, `pyright`, `shellcheck`, `shfmt`     | `ruff`, `pyright`, `shellcheck`, `shfmt`     | `ruff`, `pyright`, `shellcheck`, `shfmt`     | `make lint-python`, hook checks           |
+| Extra dev CLI                    | `uv`, `jj`, `hyperfine`, `tokei`             | `uv`, `jujutsu`, `hyperfine`, `tokei`        | `uv`, `jujutsu`, `hyperfine`, `tokei`        | `bench`, `loc`, Python tools              |
+| Modern Bash                      | `bash`                                       | `bash`                                       | _(system `bash`)_                            | `bash` abbr on macOS                      |
+| Terminal (work-safe vs personal) | `iterm2` _(cask)_                            | _(vendor iTerm2/Alacritty)_                  | `alacritty`                                  | Unsigned apps stay out of `Brewfile.core` |
 
 ## Brew Path & Install Location Notes
 
@@ -65,8 +65,9 @@ across your three package managers.
 
 - **`cachyos`:** Missing `git-delta` (`sudo pacman -S git-delta`); confirm `git-lfs` / `eza` / `bat`
   / `fd` / `fzf` / `zoxide` if desired.
-- **`mac-mini`:** Missing `ruff` and `pyright` for `make lint-python`, and `git-lfs` referenced in
-  `git/config`.
+- **`mac-mini`:** Phase 1 complete — `git`, `git-lfs`, `ruff`, and `pyright` are installed via
+  MacPorts (`make check` and `make preflight-check` pass with 0 warnings); `macchina` runs via Cargo
+  (only optional `fastfetch` from `macports.txt` is omitted).
 - **`mac-studio`:** `git-lfs`, `fzf`, and `zoxide` are installed;
   `brew bundle check --file=packages/Brewfile.core` now only flags `jq` (using macOS `/usr/bin/jq`)
   and `pyright` (using npm-installed `/opt/homebrew/bin/pyright`).

@@ -1,6 +1,5 @@
 """Run with python3 -m unittest discover -s tests."""
 
-import os
 import shutil
 import subprocess
 import tempfile
@@ -43,13 +42,15 @@ class TideColorsTest(unittest.TestCase):
             "    end\n"
             "end\n"
         )
-        self.env = dict(
-            os.environ,
-            XDG_CONFIG_HOME=self.temporary.name,
-            PATH="/usr/bin:/bin",
-            COPILOT="1",
-            TERM="dumb",
-        )
+        home = Path(self.temporary.name) / "home"
+        home.mkdir()
+        self.env = {
+            "HOME": str(home),
+            "XDG_CONFIG_HOME": self.temporary.name,
+            "PATH": "/usr/bin:/bin",
+            "COPILOT": "1",
+            "TERM": "dumb",
+        }
 
     def fish(self, script, interactive=False):
         args = [FISH]

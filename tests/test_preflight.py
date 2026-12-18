@@ -79,7 +79,6 @@ class PreflightTest(unittest.TestCase):
                     "shellcheck",
                     "node",
                 ],
-                False,
             ),
             (
                 "port",
@@ -89,11 +88,11 @@ class PreflightTest(unittest.TestCase):
                     "python314",
                     "gitleaks",
                     "ruff",
+                    "pyright",
                     "shellcheck",
                     "nodejs24",
                     "npm11",
                 ],
-                True,
             ),
             (
                 "pacman",
@@ -108,10 +107,9 @@ class PreflightTest(unittest.TestCase):
                     "nodejs",
                     "npm",
                 ],
-                False,
             ),
         ]
-        for manager, expected_prefix, expected_pkgs, expect_manual_pyright in cases:
+        for manager, expected_prefix, expected_pkgs in cases:
             env = {
                 "HOME": str(self.root),
                 "PATH": str(bin_dir),
@@ -134,8 +132,7 @@ class PreflightTest(unittest.TestCase):
                 self.assertIn(
                     pkg, res.stdout, f"{manager} missing {pkg} in:\n{res.stdout}"
                 )
-            if expect_manual_pyright:
-                self.assertIn("Install manually: Pyright", res.stdout)
+            self.assertNotIn("Install manually:", res.stdout)
 
     def test_check_hooks_check_only_vs_heal(self) -> None:
         repo = self.root / "repo"

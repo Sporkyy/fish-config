@@ -24,7 +24,7 @@ requirements() {
     require 'Python 3.11+' 'version_at_least python3 3.11' python@3.14 python314 python
     require 'gitleaks' 'has gitleaks' gitleaks gitleaks gitleaks
     require 'Ruff' 'has ruff' ruff ruff ruff
-    require 'Pyright (uv tool install pyright or npm install -g pyright)' 'has pyright' pyright - pyright
+    require 'Pyright' 'has pyright' pyright pyright pyright
     require 'ShellCheck' 'has shellcheck' shellcheck shellcheck shellcheck
     require 'Node.js 22+' 'version_at_least node 22' node nodejs24 nodejs
     require 'npm' 'has npm' node npm11 npm

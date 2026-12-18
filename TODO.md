@@ -30,11 +30,15 @@ Lightweight tracker for planned changes and future improvements.
   - [x] `mac-studio`: Phase 1 migrated (all active topics linked including `home/.hushlogin`,
         `~/.config/git/local` set, legacy `~/.gitconfig` & `~/.gitignore_global` retired,
         `git-lfs`/`fzf`/`zoxide` installed, `make preflight-check` passing with 0 warnings)
-  - [ ] Remaining hosts (`cachyos`, `mac-mini`): run `make preflight` / `make link`, copy
-        `git/local.example` -> `~/.config/git/local` (identity/signing/`safe.directory`), and remove
-        legacy `~/.gitconfig` and `~/.gitignore_global` once migrated
-  - [ ] Install `git-delta` on `cachyos` (`sudo pacman -S git-delta`) and `ruff`/`pyright` on
-        `mac-mini`
+  - [x] `mac-mini`: Phase 1 migrated (all active topics linked via `make link FORCE=1`,
+        `~/.config/git/local` set, legacy `~/.gitconfig`, `~/.gitignore_global`, and
+        `~/.stCommitMsg` retired, MacPorts `git`/`git-lfs`/`ruff`/`pyright` installed,
+        `make preflight-check` passing with 0 warnings)
+  - [ ] Remaining host (`cachyos`): run `make preflight` / `make link`, copy `git/local.example` ->
+        `~/.config/git/local` (identity/signing/`safe.directory`), and remove legacy `~/.gitconfig`
+        and `~/.gitignore_global` once migrated
+  - [ ] Install `git-delta` on `cachyos` (`sudo pacman -S git-delta`) (`ruff`/`pyright` installed on
+        `mac-mini`)
 - [ ] Phase 2: Canonical `agents/` shared markdown rules, optional macOS `zsh/` fallback (from
       `mac-mini`'s clean prompt-free `~/.zshenv` / `~/.zshrc`), and remaining universal dotfiles
       (`.editorconfig`, `.inputrc`; `.hushlogin` is already synced via `home/`)
@@ -61,16 +65,16 @@ Lightweight tracker for planned changes and future improvements.
         `~/.config/starship.toml`, `~/.zshrc`, `~/.zprofile`, `~/.zprofile.codex-backup-*`,
         `~/.zsh-backup-*`, `~/.zcompdump`, `~/.zcompcache/`, `~/.zsh_sessions/`, `~/.bashrc`,
         `~/.bash_profile`, `~/.profile`, and `~/.mkshrc`
-  - [ ] Mac Mini (`mac-mini`): remove `~/.p10k.zsh` (95 KB), `~/.zlogin`, 1-byte `~/.bash_profile`,
-        and legacy `~/.hyper.js`; **preserve** its clean prompt-free `~/.zshenv` + `~/.zshrc` as the
-        fallback baseline for all Macs, and ensure iTerm2 uses login shell `fish` (via `Quoin`
-        Dynamic Profile) instead of `/bin/zsh`
+  - [x] Mac Mini (`mac-mini`): removed `~/.p10k.zsh` (95 KB), `~/.zlogin`, 1-byte `~/.bash_profile`,
+        and legacy `~/.hyper.js`; **preserved** clean prompt-free `~/.zshenv`, `~/.zshrc`, and
+        `~/.zsh_history`, and switched iTerm2 default profile to the linked `Quoin` Dynamic Profile
+        (login shell `fish` instead of `/bin/zsh`)
   - [ ] CachyOS (`cachyos`): confirm whether `cachyos-zsh-config` is still wanted (no
         Powerlevel10k/Starship cruft present)
-  - [ ] Retire `MesloLGS NF` / `font-meslo-for-powerlevel10k`: `alacritty/alacritty.macos.toml`,
-        `mbp-home`, VS Code log font, `packages/Brewfile.fonts`, and `packages/fonts.md` are
-        migrated to `MesloLGL Nerd Font` (`font-meslo-lg-nerd-font`); only `mac-mini` (manual font
-        copy + iTerm2 Default profile) remains
+  - [x] Retire `MesloLGS NF` / `font-meslo-for-powerlevel10k`: migrated across all hosts
+        (`alacritty/alacritty.macos.toml`, `mbp-home`, VS Code log font, `packages/Brewfile.fonts`,
+        `packages/fonts.md`, and `mac-mini` — `MesloLGL Nerd Font` installed, `MesloLGS NF` files
+        removed, and both iTerm2 `Default` and `Quoin` profiles verified on `MesloLGLNF-Regular 16`)
 - [ ] Winter Cleaning (`mac-studio`): audit and remove remaining legacy iMac-era leftovers once
       dotfiles sync is in place
   - [ ] Legacy terminal configs for uninstalled/superseded apps (`~/.hyper.js`, `~/.hyper_plugins/`,

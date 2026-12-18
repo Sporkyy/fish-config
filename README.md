@@ -373,8 +373,8 @@ linters, unit tests, and gitleaks secret scan), followed by `git diff --check`:
   runs an on-demand gitleaks scan of git history and working/staged diffs.
 - **Python (`scripts/` and `tests/`):** Linted and formatted with Ruff and type-checked with Pyright
   (`ruff.toml`, `pyrightconfig.json`). Install both from your package manager
-  (`brew install ruff pyright` or `sudo pacman -S ruff pyright`), then run `make lint-python`
-  (`make format-python` applies formatting and safe fixes).
+  (`brew install ruff pyright`, `sudo port install ruff pyright`, or `sudo pacman -S ruff pyright`),
+  then run `make lint-python` (`make format-python` applies formatting and safe fixes).
 - **Markdown (`**/*.md`):** Pinned `prettier` and `markdownlint-cli` in `package.json` /
   `package-lock.json` (`.prettierrc.json`, `.prettierignore`, `.markdownlint.json`), installed into
   `node_modules/` via `make md-tools` (`npm ci`); never use global npm installs, which drift across

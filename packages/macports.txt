@@ -29,6 +29,8 @@ fastfetch
 bash
 
 # --- Repo dev & optional CLI ---
+ruff
+pyright
 shellcheck
 shfmt
 hyperfine
@@ -38,4 +40,3 @@ jujutsu
 
 # Notes for tools not listed above:
 # - macchina: no MacPorts port (can be kept via Cargo at ~/.cargo/bin/macchina)
-# - ruff / pyright: check current MacPorts availability on Intel, or install via uv/npm
