@@ -21,7 +21,7 @@ Lightweight tracker for planned changes and future improvements.
         `docs/inventory/mac-studio.md`
   - [x] Review all five inventories and decide architecture: extend topic folders +
         `scripts/link.py` (keeping repo named `fish-config` until Phase 1 is verified across hosts)
-- [ ] Roll out Phase 1 across all five accounts:
+- [x] Roll out Phase 1 across all five accounts:
   - [x] `mbp-home`: linked all topics (`make link FORCE=1`), migrated `~/.config/git/local`, and
         removed `~/.gitconfig` and `~/.gitignore_global`
   - [x] `mbp-work`: linked all topics (`make preflight`, including `home/.hushlogin` and
@@ -34,11 +34,12 @@ Lightweight tracker for planned changes and future improvements.
         `~/.config/git/local` set, legacy `~/.gitconfig`, `~/.gitignore_global`, and
         `~/.stCommitMsg` retired, MacPorts `git`/`git-lfs`/`ruff`/`pyright` installed,
         `make preflight-check` passing with 0 warnings)
-  - [ ] Remaining host (`cachyos`): run `make preflight` / `make link`, copy `git/local.example` ->
-        `~/.config/git/local` (identity/signing/`safe.directory`), and remove legacy `~/.gitconfig`
-        and `~/.gitignore_global` once migrated
-  - [ ] Install `git-delta` on `cachyos` (`sudo pacman -S git-delta`) (`ruff`/`pyright` installed on
-        `mac-mini`)
+  - [x] `cachyos`: linked all active topics via `make preflight FORCE=1` (including
+        `home/.hushlogin`, `alacritty/alacritty.linux.toml`, and Vim swap patterns in `git/ignore`),
+        migrated `~/.config/git/local`, removed legacy `~/.gitconfig`, and verified
+        `make preflight-check` passing with 0 warnings
+  - [x] Install `git-delta` (and `git-lfs`) on `cachyos` (`sudo pacman -S git-delta git-lfs`)
+        (`ruff`/`pyright` installed on `mac-mini`)
 - [ ] Phase 2: Canonical `agents/` shared markdown rules, optional macOS `zsh/` fallback (from
       `mac-mini`'s clean prompt-free `~/.zshenv` / `~/.zshrc`), and remaining universal dotfiles
       (`.editorconfig`, `.inputrc`; `.hushlogin` is already synced via `home/`)

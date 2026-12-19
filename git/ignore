@@ -1,6 +1,9 @@
 # MARK: Defaults
-# Temp/Backup (text editor) files (Carried over from the default file)
+# Temp/Backup/Swap (text editor) files (Carried over from the default file)
 *~
+*.swp
+*.swo
+.*.sw?
 
 # MARK: macOS
 # General

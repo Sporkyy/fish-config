@@ -14,17 +14,21 @@ dynamic_padding = true
 opacity = 0.8
 decorations = "Full"
 decorations_theme_variant = "Dark"
-title = "Alacritty (CachyOS)"
+title = "Alacritty@CachyOS"
 
 [font]
 normal = { family = "MesloLGL Nerd Font" }
 size = 12.0
+
+[selection]
+save_to_clipboard = true
 
 [cursor]
 style = { shape = "Underline" }
 thickness = 0.15
 
 [mouse]
+hide_when_typing = true
 bindings = [{ mouse = "Middle", action = "PasteSelection" }]
 
 [keyboard]
